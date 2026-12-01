@@ -40,7 +40,7 @@ def _verificar_reaccion(item):
     lado_izq, lado_der = reaction.split("->")
     def parse_side(side):
         out = []
-        for token in side.split("+"):
+        for token in side.split(" + "):
             token = token.strip()
             match = re.fullmatch(r"([A-Za-z0-9()+-]+)", token)
             if not match:
@@ -51,7 +51,7 @@ def _verificar_reaccion(item):
     if len(left) + len(right) != len(especies):
         raise ValueError("La reacción y la lista de especies no coinciden.")
     def atoms(formula):
-        clean = formula.replace("+", "")
+        clean = re.sub(r"\\d*[+-]$", "", formula)
         return dict((el, int(n or 1)) for el, n in re.findall(r"([A-Z][a-z]?)(\\d*)", clean))
     totals = {}
     for formula, c in zip(left + right, coeff):
