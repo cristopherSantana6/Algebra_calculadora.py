@@ -18,6 +18,8 @@ from algoritmos.errores_numericos import (
     analizar_inestabilidad,
     analizar_punto_flotante,
     obtener_tipos_errores,
+    calcular_error_diferencial,
+    aproximar_exp_maclaurin,
 )
 
 
@@ -31,6 +33,8 @@ class VistaErroresNumericos:
         "3. Truncamiento vs. redondeo",
         "4. Inestabilidad numérica",
         "5. Punto flotante y tipos de error",
+        "6. Aproximación diferencial",
+        "7. Serie de Maclaurin para e^x",
     )
 
     CONFIGURACION = {
@@ -51,6 +55,16 @@ class VistaErroresNumericos:
             ("Valor positivo de x", "x_inestable", "100000000"),
         ),
         OPCIONES[4]: (),
+        OPCIONES[5]: (
+            ("Función f(x)", "funcion", "x**3"),
+            ("Valor de x", "x", "2.5"),
+            ("Incremento Δx", "delta", "0.01"),
+        ),
+        OPCIONES[6]: (
+            ("Valor de x", "x", "0.5"),
+            ("Valor verdadero", "verdadero", "1.648721"),
+            ("Tolerancia porcentual", "tolerancia", "0.05"),
+        ),
     }
 
     def __init__(self, padre):
@@ -437,7 +451,7 @@ class VistaErroresNumericos:
                 ]
                 self._mostrar("Inestabilidad numérica", lineas, r["explicacion"])
 
-            else:
+            elif opcion == self.OPCIONES[4]:
                 r = analizar_punto_flotante()
                 lineas = [
                     f"0.1 + 0.2 = {repr(r['suma'])}",
@@ -455,6 +469,51 @@ class VistaErroresNumericos:
                         "Ejemplo: " + e["ejemplo"],
                     ])
                 self._mostrar("Punto flotante y tipos de error", lineas, r["explicacion"])
+
+            elif opcion == self.OPCIONES[5]:
+                r = calcular_error_diferencial(
+                    self.campos["funcion"].get(),
+                    self.campos["x"].get(),
+                    self.campos["delta"].get()
+                )
+                lineas = [
+                    f"f(x) = {r['funcion']}",
+                    f"f'(x) = {r['derivada']}",
+                    f"x = {self._fmt(r['x'])}",
+                    f"Δx = {self._fmt(r['dx'])}",
+                    f"f(x) = {self._fmt(r['fx'])}",
+                    f"f(x + Δx) = {self._fmt(r['fx_mas_dx'])}",
+                    f"df = f'(x)·dx = {self._fmt(r['cambio_aproximado'])}",
+                    f"Δf exacto = {self._fmt(r['cambio_exacto'])}",
+                    f"Diferencia absoluta = {self._fmt(r['diferencia_absoluta'])}",
+                ]
+                self._mostrar("Aproximación diferencial", lineas,
+                              "Se compara el cambio estimado por la diferencial con el cambio exacto f(x+Δx)-f(x).")
+
+            elif opcion == self.OPCIONES[6]:
+                r = aproximar_exp_maclaurin(
+                    self.campos["x"].get(),
+                    self.campos["verdadero"].get(),
+                    self.campos["tolerancia"].get()
+                )
+                lineas = [
+                    f"x = {self._fmt(r['x'])}",
+                    f"Valor verdadero = {self._fmt(r['valor_verdadero'])}",
+                    f"Aproximación = {self._fmt(r['aproximacion'])}",
+                    f"Términos/iteraciones = {r['iteraciones']}",
+                    f"Tolerancia porcentual = {self._fmt(r['tolerancia_porcentual'])}%",
+                    f"Estado = {r['estado']}",
+                    "",
+                    "Historial (n, término, suma, error verdadero %, error aproximado %):"
+                ]
+                for paso in r["tabla"]:
+                    lineas.append(
+                        f"{paso['n']}: {self._fmt(paso['termino'])}; "
+                        f"{self._fmt(paso['aproximacion'])}; "
+                        f"{self._fmt(paso['error_verdadero_porcentual'])}; "
+                        f"{self._fmt(paso['error_aproximado_porcentual'])}"
+                    )
+                self._mostrar("Serie de Maclaurin para e^x", lineas, r["estado"])
 
         except (ValueError, TypeError, OverflowError, ArithmeticError) as error:
             self._mostrar_inicio()
