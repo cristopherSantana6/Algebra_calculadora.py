@@ -30,11 +30,11 @@ class TestCatalogoEjercicios(unittest.TestCase):
             68: ("II", "matrices"),
             79: ("II", "matrices"),
             95: ("II", "matrices"),
-            100: ("II", "lu"),
-            109: ("IV", "biseccion"),
-            118: ("IV", "newton"),
-            126: ("IV", "iterativos"),
-            131: ("IV", "iterativos"),
+            100: ("II", "lu_solve"),
+            109: ("IV", "bisection"),
+            118: ("IV", "newton_raphson"),
+            126: ("IV", "gauss_seidel"),
+            131: ("IV", "jacobi"),
         }
         for numero, (unidad, modulo) in esperado.items():
             with self.subTest(ejercicio=numero):
