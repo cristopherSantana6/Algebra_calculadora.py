@@ -335,6 +335,9 @@ def _preparar_posicional(app, payload):
     elif "decimal" in payload:
         vista.numero_posicional.set(_txt(payload["decimal"]))
         vista.base_posicional.set("10")
+    elif "decimal_b" in payload:
+        vista.numero_posicional.set(_txt(payload["decimal_b"]))
+        vista.base_posicional.set("10")
     else:
         raise ValueError("El ejercicio no contiene un número para convertir.")
     vista._cargador_subapartados = deepcopy(payload)
@@ -345,20 +348,22 @@ def _preparar_posicional(app, payload):
 def _preparar_errores(app, solver, payload):
     vista = app.metodos_numericos.errores_numericos
     if solver == "true_error":
-        medicion = payload["measurements"][0]
+        mediciones = payload["measurements"]
+        seleccionado = getattr(app, "ejercicio_apartado_seleccionado", None)
+        medicion = next((m for m in mediciones if m.get("name") == seleccionado), mediciones[0])
         vista.modo.set(vista.OPCIONES[0])
         vista._crear_campos()
         vista.campos["verdadero"].set(_txt(medicion["true"]))
         vista.campos["aproximado"].set(_txt(medicion["measured"]))
         vista._cargador_subapartados = deepcopy(payload["measurements"])
     elif solver == "differential_error":
-        vista.modo.set("6. Aproximación diferencial")
+        vista.modo.set(vista.OPCIONES[5])
         vista._crear_campos()
         vista.campos["funcion"].set(_txt(payload["function"]))
         vista.campos["x"].set(_txt(payload["x"]))
         vista.campos["delta"].set(_txt(payload["dx"]))
     elif solver == "maclaurin_exp":
-        vista.modo.set("7. Serie de Maclaurin para e^x")
+        vista.modo.set(vista.OPCIONES[6])
         vista._crear_campos()
         vista.campos["x"].set(_txt(payload["x"]))
         vista.campos["verdadero"].set(_txt(payload["true_value"]))
@@ -494,9 +499,12 @@ def preparar_ejercicio(app, registro):
             A = payload.get("A")
             if solver == "rref_classification":
                 matrices = payload["matrices"]
-                sub = next(iter(matrices))
+                sub = registro.get("_selected_part")
+                if sub not in matrices:
+                    sub = next(iter(matrices))
                 A = matrices[sub]
                 app.ejercicio_matrices_apartados = deepcopy(matrices)
+                app.ejercicio_apartado_actual = sub
             B = payload.get("B")
             if solver == "cramer":
                 _validar_vector(payload.get("b"), "Vector b", esperado=len(A))
@@ -517,6 +525,9 @@ def preparar_ejercicio(app, registro):
             if solver == "matrix_expression":
                 exprs = payload.get("expressions", [])
                 expression = payload.get("expression", "")
+                seleccionado = registro.get("_selected_part")
+                if seleccionado in exprs:
+                    expression = seleccionado
                 if record_id := registro.get("id"):
                     if record_id == 64:
                         operation = "(A − 5/3 B) · C"
@@ -534,6 +545,9 @@ def preparar_ejercicio(app, registro):
             raise ValueError("El payload no contiene la matriz A.")
         C = payload.get("C")
         if solver == "matrix_expression":
+            if registro.get("id") == 68 and registro.get("_selected_part") in (payload.get("expressions") or []):
+                selected_expression = registro["_selected_part"]
+                operation = "Aᵀ − A·B" if "A^T" in selected_expression or "Aᵀ" in selected_expression else "A·B − Bᵀ"
             if registro.get("id") == 64:
                 C = payload.get("C")
                 operation = "(A − 5/3 B) · C"
