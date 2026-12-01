@@ -49,6 +49,7 @@ from algoritmos.vectores import (
 from interfaces.componentes.tarjeta import Tarjeta
 from interfaces.vista_lu import VistaLU
 from interfaces.vista_metodos_numericos import VistaMetodosNumericos
+from interfaces.vista_testeo import VistaTesteo
 from interfaces.ventana_proceso import VentanaProceso
 from interfaces.ventana_matriz import crear_matriz_visual, crear_vector_visual
 from algoritmos.expresiones import (
@@ -709,6 +710,8 @@ class CalculadoraAlgebraLineal:
         self.vista_lu = self.lu.marco
         self.metodos_numericos = VistaMetodosNumericos(self)
         self.vista_metodos_numericos = self.metodos_numericos.marco
+        self.testeo = VistaTesteo(self)
+        self.vista_testeo = self.testeo.marco
         self.mostrar_vista("entrada")
 
         ttk.Label(
@@ -804,6 +807,10 @@ class CalculadoraAlgebraLineal:
         self.boton_resultados = ttk.Button(self.sidebar, text="✓   Análisis de Resultados", style="Sidebar.TButton", command=lambda: self.mostrar_vista("resultados"))
         self.boton_resultados.pack(fill="x", pady=3)
         self.botones_sidebar["resultados"] = self.boton_resultados
+
+        self.boton_testeo = ttk.Button(self.sidebar, text="▶   Testeo", style="Sidebar.TButton", command=lambda: self.mostrar_vista("testeo"))
+        self.boton_testeo.pack(fill="x", pady=3)
+        self.botones_sidebar["testeo"] = self.boton_testeo
 
         ttk.Separator(self.sidebar).pack(fill="x", pady=22)
 
@@ -3503,6 +3510,7 @@ class CalculadoraAlgebraLineal:
             "propiedades": self.vista_propiedades,
             "lu": self.vista_lu,
             "metodos_numericos": self.vista_metodos_numericos,
+            "testeo": self.vista_testeo,
         }
         for vista in vistas.values():
             vista.lower()
