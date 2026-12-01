@@ -150,7 +150,37 @@ def payload_para_solver(item, registro):
     out = deepcopy(registro)
     n = item["id"]
     known = item.get("known", {})
-    if n == 50:
+    if n in (51, 52, 53, 54, 55):
+        import re
+        reaction = known["reaction"]
+        left_text, right_text = reaction.split("->")
+        left = [v.strip() for v in left_text.split(" + ")]
+        right = [v.strip() for v in right_text.split(" + ")]
+        species = known["species"]
+        def atom_map(formula):
+            clean = re.sub(r"\d*[+-]$", "", formula)
+            counts = {}
+            for element, amount in re.findall(r"([A-Z][a-z]?)(\d*)", clean):
+                counts[element] = counts.get(element, 0) + int(amount or 1)
+            return counts
+        atom_counts = {formula: atom_map(formula) for formula in species}
+        elements = list(dict.fromkeys(el for formula in species for el in atom_counts[formula]))
+        charges = []
+        for formula in species:
+            match = re.search(r"(\d*)([+-])$", formula)
+            magnitude = int(match.group(1) or 1) if match else 0
+            charges.append(magnitude if match and match.group(2) == "+" else
+                           -magnitude if match else 0)
+        out["payload"] = {
+            "species": species,
+            "sides": ["L" if formula in left else "R" for formula in species],
+            "elements": elements,
+            "atom_counts": atom_counts,
+            "charges": charges if any(charges) else None,
+        }
+        if out["payload"]["charges"] is None:
+            out["payload"].pop("charges")
+    elif n == 50:
         out["payload"] = {"A": [[30, 40], [600, 380]], "b": [240, 2824],
                           "variables": ["x1", "x2"]}
     elif n == 56:
