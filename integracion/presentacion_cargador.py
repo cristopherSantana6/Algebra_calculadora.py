@@ -264,7 +264,7 @@ TOKENS_ES = {
     "upper": "superior", "left": "izquierdo", "right": "derecho",
     "binary": "binario", "decimal": "decimal", "matrix": "matriz",
     "vector": "vector", "equation": "ecuación", "equations": "ecuaciones",
-    "source": "fuente", "page": "página", "known": "conocido",
+    "source": "fuente", "page": "página", "table": "tabla", "per": "por", "portion": "porción", "known": "conocido",
     "price": "precio", "sales": "ventas", "seller": "vendedor",
     "buyer": "comprador", "external": "externo", "internal": "interno",
     "directions": "sentidos", "variables": "variables", "variable": "variable",
@@ -275,7 +275,7 @@ TOKENS_ES = {
     "check": "comprobación", "subparts": "apartados", "cases": "casos",
     "polynomials": "polinomios", "measurements": "mediciones",
     "true": "verdadero", "measured": "medido", "expression": "expresión",
-    "expressions": "expresiones", "method": "método", "round": "redondeo",
+    "expressions": "expresiones", "method": "método", "round": "redondeo", "include": "incluir", "product": "producto", "fixed": "fijas",
     "decimals": "decimales", "precision": "precisión", "units": "unidades",
     "trigonometric": "trigonométricas", "stop": "detener", "when": "cuando",
     "all": "todas", "below": "debajo", "sign": "signo", "product": "producto",
@@ -329,6 +329,10 @@ def traducir_datos_es(valor, clave_padre=None):
                 etiqueta = "Extremo inferior a"
             elif clave == "solver":
                 etiqueta = "Método matemático"
+                contenido = TIPOS_SOLVER.get(contenido, etiqueta_tipo_respuesta(contenido))
+            elif clave == "method":
+                etiqueta = "Método"
+                contenido = TIPOS_SOLVER.get(contenido, etiqueta_tipo_respuesta(contenido))
             elif clave == "type":
                 etiqueta = "Tipo de problema"
                 contenido = etiqueta_tipo_respuesta(contenido)
@@ -430,4 +434,53 @@ def presentar_ejercicio(registro):
         "estado_datos": ESTADOS_ES.get(
             registro.get("transcription_status"), "Estado de transcripción no registrado"
         ),
+    }
+
+
+# Textos visibles comprobados en las vistas existentes.
+BOTONES_REALES = {
+    "entrada": {"Resolver con Gauss", "Gauss-Jordan", "Ver Ax = b"},
+    "matrices": {
+        "A + B", "A − B", "c · A", "A · B", "Aᵀ", "Bᵀ", "(A·B)ᵀ",
+        "Adjunta", "Gauss-Jordan", "Cofactores", "Reducción", "Sarrus",
+        "Cramer", "Aᵀ − AB", "AB − Bᵀ", "(A−5/3B)C", "A(B−1/2C)",
+        "Propiedad r", "det(AB)", "RREF", "Clasificar",
+    },
+    "matriz_vector": {"Calcular A·v", "Verificar A(u+v)"},
+    "vectores": {"Suma A + B", "Resta A - B", "Escalar A",
+                 "Evaluar combinación lineal", "Analizar dependencia lineal"},
+    "lu": {"Factorizar A = LU", "Resolver Ax = b",
+           "Ingresar L y U manualmente y comprobar L · U = A"},
+    "posicional": {"Convertir número"},
+    "errores": {"Calcular / Analizar"},
+    "biseccion": {"Calcular raíz", "Limpiar", "Graficar última raíz"},
+    "newton": {"Calcular raíz aproximada", "Graficar función y tangentes", "Limpiar"},
+    "iterativos": {"Resolver sistema", "Restablecer ejemplo"},
+}
+
+
+def validar_presentacion(registros):
+    """Comprueba que los 131 ejercicios tengan orientación y botón existente."""
+    faltantes = []
+    botones_invalidos = []
+    for registro in registros:
+        p = presentar_ejercicio(registro)
+        modulo = registro.get("modulo_destino")
+        if not all((p["nombre"], p["tipo"], p["metodo"], p["modulo"],
+                    p["instruccion"], p["por_que"])):
+            faltantes.append(registro.get("id"))
+        if p["boton"] not in BOTONES_REALES.get(modulo, set()):
+            botones_invalidos.append({
+                "id": registro.get("id"),
+                "modulo": modulo,
+                "boton": p["boton"],
+            })
+        texto = repr(p).lower()
+        if any(nombre in texto for nombre in TIPOS_SOLVER):
+            faltantes.append(registro.get("id"))
+    return {
+        "total": len(registros),
+        "sin_presentacion": sorted(set(faltantes)),
+        "botones_no_existentes": botones_invalidos,
+        "todos_presentables": len(registros) == 131 and not faltantes and not botones_invalidos,
     }
