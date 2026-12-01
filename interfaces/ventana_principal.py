@@ -129,6 +129,10 @@ class CalculadoraAlgebraLineal:
         "Determinante por reducción de filas (det A)": (True, False, "Triangulariza A y multiplica la diagonal. A cuadrada."),
         "Determinante por Sarrus (det A)": (True, False, "Diagonales de una matriz 3×3. A debe ser 3×3."),
         "Regla de Cramer (Ax = b)": (True, True, "Resuelve Ax = b con determinantes; b es la primera columna de B. A n×n, B con n filas."),
+        "Aᵀ − A·B": (True, True, "Calcula la traspuesta de A menos el producto A·B."),
+        "A·B − Bᵀ": (True, True, "Calcula A·B menos la traspuesta de B."),
+        "(A − 5/3 B) · C": (True, True, "Resta A − (5/3)B y multiplica el resultado por C."),
+        "A · (B − 1/2 C)": (True, True, "Resta B − (1/2)C y multiplica A por el resultado."),
     }
 
     # Botones por grupo: (título, [(nombre de la operación, texto del botón), ...]).
@@ -143,6 +147,7 @@ class CalculadoraAlgebraLineal:
                           ("Determinante por reducción de filas (det A)", "Reducción"),
                           ("Determinante por Sarrus (det A)", "Sarrus")]),
         ("Sistema Ax = b", [("Regla de Cramer (Ax = b)", "Cramer")]),
+        ("Operaciones del examen", [("Aᵀ − A·B", "Aᵀ − AB"), ("A·B − Bᵀ", "AB − Bᵀ"), ("(A − 5/3 B) · C", "(A−5/3B)C"), ("A · (B − 1/2 C)", "A(B−1/2C)")]),
     ]
 
     # Valores iniciales; se reemplazan por la paleta guardada en disco.
@@ -1653,7 +1658,7 @@ class CalculadoraAlgebraLineal:
         operaciones = ttk.Frame(izquierda, style="Card.TFrame")
         operaciones.pack(fill="x", pady=(6, 0))
         self.botones_operacion = {}
-        filas_de_grupos = [[0], [1, 2], [3, 4]]
+        filas_de_grupos = [[0], [1, 2], [3, 4], [5]]
         for indices in filas_de_grupos:
             marco_fila = ttk.Frame(operaciones, style="Card.TFrame")
             marco_fila.pack(fill="x", anchor="w")
@@ -1726,6 +1731,23 @@ class CalculadoraAlgebraLineal:
                 return f"A es {fa}×{ca}; debe ser cuadrada."
             if fb != fa:
                 return f"B tiene {fb} filas; necesita {fa} (su primera columna es b)."
+        if nombre in ("Aᵀ − A·B", "A·B − Bᵀ"):
+            if fa != ca or fb != cb or fa != fb:
+                return "A y B deben ser matrices cuadradas del mismo orden."
+        if nombre == "(A − 5/3 B) · C":
+            if (fa, ca) != (fb, cb):
+                return "A y B deben tener las mismas dimensiones."
+            if not getattr(self, "matriz_c_entries", None):
+                return "El ejercicio requiere la matriz C; cargue un ejercicio que la incluya."
+            if len(self.matriz_c_entries) != ca:
+                return f"C debe tener {ca} filas."
+        if nombre == "A · (B − 1/2 C)":
+            if not getattr(self, "matriz_c_entries", None):
+                return "El ejercicio requiere la matriz C; cargue un ejercicio que la incluya."
+            if (len(self.matriz_c_entries), len(self.matriz_c_entries[0])) != (fb, cb):
+                return "B y C deben tener las mismas dimensiones."
+            if ca != fb:
+                return "Las columnas de A deben coincidir con las filas de B."
         return None
 
     def actualizar_botones_matrices(self):
@@ -1831,6 +1853,10 @@ class CalculadoraAlgebraLineal:
         b = self.leer_matriz_entries(self.matriz_b_entries) if usa_b else None
         if (usa_a and a is None) or (usa_b and b is None):
             return
+        usa_c = op in ("(A − 5/3 B) · C", "A · (B − 1/2 C)")
+        c = self.leer_matriz_entries(self.matriz_c_entries) if usa_c else None
+        if usa_c and c is None:
+            return
 
         producto = None
         sarrus = None
@@ -1842,7 +1868,41 @@ class CalculadoraAlgebraLineal:
         desarrollo = None
         reduccion = None
         try:
-            if op == "Regla de Cramer (Ax = b)":
+            if op == "Aᵀ − A·B":
+                producto = multiplicar_matrices(a, b)
+                transpuesta = trasponer_matriz(a)
+                resultado = restar_matrices(transpuesta, producto)
+                comprobacion = None
+                titulo = "Operación matricial Aᵀ − A·B"
+                formula = "Aᵀ − A·B"
+                explicacion = "Se calcula Aᵀ y A·B por separado; después se resta entrada por entrada."
+            elif op == "A·B − Bᵀ":
+                producto = multiplicar_matrices(a, b)
+                transpuesta = trasponer_matriz(b)
+                resultado = restar_matrices(producto, transpuesta)
+                comprobacion = None
+                titulo = "Operación matricial A·B − Bᵀ"
+                formula = "A·B − Bᵀ"
+                explicacion = "Primero se calcula A·B y Bᵀ; finalmente se resta Bᵀ al producto."
+            elif op == "(A − 5/3 B) · C":
+                cinco_tercios = Fraction(5, 3)
+                diferencia = restar_matrices(a, multiplicar_matriz_escalar(b, cinco_tercios))
+                resultado = multiplicar_matrices(diferencia, c)
+                producto = diferencia
+                comprobacion = None
+                titulo = "Operación matricial (A − 5/3 B)·C"
+                formula = "(A − 5/3 B) · C"
+                explicacion = "Se conserva la fracción exacta 5/3. Primero se calcula A − (5/3)B y después se multiplica por C."
+            elif op == "A · (B − 1/2 C)":
+                mitad_c = multiplicar_matriz_escalar(c, Fraction(1, 2))
+                diferencia = restar_matrices(b, mitad_c)
+                resultado = multiplicar_matrices(a, diferencia)
+                producto = diferencia
+                comprobacion = None
+                titulo = "Operación matricial A·(B − 1/2 C)"
+                formula = "A · (B − 1/2 C)"
+                explicacion = "Se conserva la fracción exacta 1/2. Primero se calcula B − (1/2)C y luego se multiplica por A."
+            elif op == "Regla de Cramer (Ax = b)":
                 b_vector = [fila[0] for fila in b]
                 cramer = resolver_cramer(a, b_vector)
                 resultado = [[x] for x in cramer["solucion"]]
@@ -2002,6 +2062,12 @@ class CalculadoraAlgebraLineal:
             expresion = f"{eb}ᵀ"
         elif op == "Traspuesta del producto (A · B)ᵀ":
             expresion = f"({ea}·{eb})ᵀ"
+        elif op in ("Aᵀ − A·B", "A·B − Bᵀ"):
+            expresion = op
+        elif op == "(A − 5/3 B) · C":
+            expresion = "(A − 5/3 B)·C"
+        elif op == "A · (B − 1/2 C)":
+            expresion = "A·(B − 1/2 C)"
         elif op == "Suma (A + B)":
             expresion = f"{ea} + {eb}"
         elif op == "Resta (A - B)":
@@ -2037,6 +2103,8 @@ class CalculadoraAlgebraLineal:
             crear_matriz_visual(
                 fila, b, len(b[0])
             ).pack(side="left")
+        if usa_c:
+            crear_matriz_visual(fila, c, len(c[0])).pack(side="left", padx=(12, 0))
 
         paso = self._agregar_seccion_analisis(
             interior, "Paso 1 — Aplicar la operación",
