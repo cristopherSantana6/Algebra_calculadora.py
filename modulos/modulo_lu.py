@@ -126,3 +126,43 @@ def resolver_con_lu(matriz_a, vector_b):
         "producto_ax": producto_ax, "comprobacion_exitosa": es_exacta,
         "mensaje_comprobacion": MENSAJE_COMPROBACION_EXITOSA if es_exacta else "La comprobación falló (A · x ≠ b)",
     }
+
+
+def resolver_con_lu_dada(matriz_a, matriz_L, matriz_U, vector_b):
+    """Resuelve Ax=b con las matrices L y U proporcionadas por la guía.
+
+    No vuelve a factorizar A: valida L·U=A y ejecuta Ly=b, Ux=y con
+    las funciones de sustitución ya existentes.
+    """
+    validar_cuadrada(matriz_a)
+    validar_cuadrada(matriz_L)
+    validar_cuadrada(matriz_U)
+    n = len(matriz_a)
+    if len(matriz_L) != n or len(matriz_U) != n or len(vector_b) != n:
+        raise ValueError("A, L, U y b deben tener dimensiones compatibles.")
+    A = [[Fraction(v) for v in fila] for fila in matriz_a]
+    L = [[Fraction(v) for v in fila] for fila in matriz_L]
+    U = [[Fraction(v) for v in fila] for fila in matriz_U]
+    b = [Fraction(v) for v in vector_b]
+    verificacion = verificar_factorizacion(A, L, U)
+    if not verificacion["es_correcta"]:
+        raise ValueError("Las matrices L y U proporcionadas no reproducen A: L·U ≠ A.")
+    adelante = sustitucion_adelante(L, b)
+    atras = sustitucion_atras(U, adelante["vector_y"])
+    producto_ax = multiplicar_matriz_vector(A, atras["vector_x"])
+    exacta = producto_ax == b
+    return {
+        "matriz_L": L,
+        "matriz_U": U,
+        "multiplicadores": [],
+        "pasos_factorizacion": [],
+        "pasos": [],
+        "verificacion": verificacion,
+        "vector_y": adelante["vector_y"],
+        "pasos_adelante": adelante["pasos"],
+        "vector_x": atras["vector_x"],
+        "pasos_atras": atras["pasos"],
+        "producto_ax": producto_ax,
+        "comprobacion_exitosa": exacta,
+        "mensaje_comprobacion": MENSAJE_COMPROBACION_EXITOSA if exacta else "La comprobación falló (A·x ≠ b).",
+    }
