@@ -2655,7 +2655,7 @@
         },
         "notes": "La operación (A - (5/3)B) @ C y sus paréntesis fueron cotejados visualmente con la página 15."
       },
-      "notes": "La composición exacta de paréntesis y escalares debe respetar la notación visual de la página 15. El árbol de operaciones no se debe inferir; verificar expresión exacta en página 15.",
+      "notes": "La operación (A - (5/3)B) · C y sus paréntesis fueron cotejados visualmente con la página 15. Se conserva el escalar exacto 5/3.",
       "transcription_status": "transcribed_visual_confirmed",
       "visual_review": {
         "source_pdf_page": 15,
@@ -2727,7 +2727,7 @@
         },
         "notes": "La operación A @ (B - (1/2)C) y sus paréntesis fueron cotejados visualmente con la página 15."
       },
-      "notes": "Transcribir exactamente paréntesis y escalar desde la página 15 antes de ejecutar. El árbol de operaciones no se debe inferir; verificar expresión exacta en página 15.",
+      "notes": "La operación A · (B - (1/2)C) y sus paréntesis fueron cotejados visualmente con la página 15. Se conserva el escalar exacto 1/2.",
       "transcription_status": "transcribed_visual_confirmed",
       "visual_review": {
         "source_pdf_page": 15,
