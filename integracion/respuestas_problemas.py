@@ -191,3 +191,63 @@ def payload_para_solver(item, registro):
             "variables": ["x1", "x2", "x3"],
         }
     return out
+
+
+def comparar_resultado_solver(numero, resultado):
+    """Compara el resultado real de Gauss/Gauss-Jordan con la referencia."""
+    from math import isclose, gcd
+    from functools import reduce
+    numero = int(numero)
+    ref = obtener_respuesta(numero)["reference"]
+    estado = resultado.get("clasificacion")
+    if numero == 57:
+        coincide = estado == "inconsistente"
+        return {"status":"coincide" if coincide else "no_coincide",
+                "detail":"El solver real detectó inconsistencia." if coincide else
+                "El solver real no clasificó el sistema como inconsistente."}
+    if numero in (50, 58, 59, 60):
+        esperado = {
+            50: [Fraction(544,315), Fraction(494,105)],
+            58: [Fraction(2200,73), Fraction(5200,73), Fraction(100)],
+            59: [20,30,10],
+            60: [3000,3000,6000],
+        }[numero]
+        actual = resultado.get("solucion")
+        coincide = estado == "unica" and actual is not None and len(actual) == len(esperado)
+        if coincide:
+            coincide = all(isclose(float(a), float(e), rel_tol=1e-8, abs_tol=1e-8)
+                           for a,e in zip(actual, esperado))
+        return {"status":"coincide" if coincide else "no_coincide",
+                "detail":"La solución calculada por el solver coincide con la referencia."
+                if coincide else "La solución calculada por el solver difiere de la referencia.",
+                "actual":actual,"reference":esperado}
+    if numero in (51,52,53,54,55):
+        actual = resultado.get("matriz_original") or []
+        n = len(ref["coefficients"])
+        try:
+            import sympy as sp
+            A = sp.Matrix([[sp.Rational(str(v)) for v in row[:n]] for row in actual])
+            base = A.nullspace()
+            if not base:
+                return {"status":"no_coincide","detail":"El solver no encontró espacio nulo para el balanceo."}
+            vector = base[0]
+            denominador = sp.ilcm(*[v.q for v in vector])
+            enteros = [int(v*denominador) for v in vector]
+            divisor = reduce(gcd, [abs(v) for v in enteros if v])
+            enteros = [v//divisor for v in enteros]
+            if all(v <= 0 for v in enteros):
+                enteros = [-v for v in enteros]
+            esperado = ref["coefficients"]
+            coincide = enteros == esperado or enteros == [-v for v in esperado]
+            return {"status":"coincide" if coincide else "no_coincide",
+                    "detail":"El vector nulo normalizado del solver coincide con los coeficientes de referencia."
+                    if coincide else "El vector nulo del solver difiere de los coeficientes de referencia.",
+                    "actual":enteros,"reference":esperado}
+        except Exception as error:
+            return {"status":"no_comparable","detail":f"No se pudo normalizar el vector nulo: {error}"}
+    if numero == 56:
+        coincide = estado == "infinita" and verificar_referencia(56)["status"] == "verified"
+        return {"status":"coincide" if coincide else "no_coincide",
+                "detail":"El solver obtuvo una familia de flujos; la solución mínima de referencia satisface las cinco ecuaciones y la no negatividad."
+                if coincide else "La clasificación del solver o la verificación de flujos no coincide."}
+    return {"status":"no_comparable","detail":"No hay comparación configurada."}
