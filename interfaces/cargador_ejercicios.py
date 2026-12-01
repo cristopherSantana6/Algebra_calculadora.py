@@ -77,12 +77,14 @@ class CargadorEjercicios(tk.Toplevel):
             self, text="＋ Respuesta y razonamiento", command=self._alternar_razonamiento
         )
         self.marco_razonamiento = ttk.Frame(self)
+        self.marco_texto_razonamiento = ttk.Frame(self.marco_razonamiento)
+        self.marco_texto_razonamiento.pack(fill="both", expand=True)
         self.texto_razonamiento = tk.Text(
-            self.marco_razonamiento, width=58, height=14, wrap="word",
+            self.marco_texto_razonamiento, width=58, height=14, wrap="word",
             font=("Segoe UI", 9), relief="flat", padx=8, pady=7,
             background="#F5F7F8", foreground="#263238"
         )
-        barra = ttk.Scrollbar(self.marco_razonamiento, orient="vertical",
+        barra = ttk.Scrollbar(self.marco_texto_razonamiento, orient="vertical",
                               command=self.texto_razonamiento.yview)
         self.texto_razonamiento.configure(yscrollcommand=barra.set, state="disabled")
         self.texto_razonamiento.pack(side="left", fill="both", expand=True)
