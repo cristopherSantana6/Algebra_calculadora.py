@@ -138,4 +138,4 @@ def texto_respuesta(item):
         "VERIFICACIÓN DOCUMENTADA:",
         item.get("verification", ""),
     ]
-    return "\\n".join(str(x) for x in parts if x is not None)
+    return "\n".join(str(x) for x in parts if x is not None)
