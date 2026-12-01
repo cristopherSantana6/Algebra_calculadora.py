@@ -29,6 +29,7 @@ class VistaNewtonRaphson:
         self.x0 = tk.StringVar(master=self.app.root, value="1.5")
         self.tolerancia = tk.StringVar(master=self.app.root, value="0.000001")
         self.max_iteraciones = tk.StringVar(master=self.app.root, value="100")
+        self.iteraciones_fijas = None
         self.ultimo_resultado = None
         self.canvas_grafica = None
         self._construir()
@@ -362,6 +363,7 @@ class VistaNewtonRaphson:
         self.x0.set("1.5")
         self.tolerancia.set("0.000001")
         self.max_iteraciones.set("100")
+        self.iteraciones_fijas = None
         self.ultimo_resultado = None
         self.canvas_grafica = None
         self._mostrar_inicio()
