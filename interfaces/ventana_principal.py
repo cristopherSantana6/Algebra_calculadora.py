@@ -1941,6 +1941,7 @@ class CalculadoraAlgebraLineal:
                     fila_cero_encontrada = False
                     escalonada = True
                     reducida = True
+                    fila_pivote = 0
                     for fila in matriz:
                         no_ceros = [j for j, valor in enumerate(fila) if valor != 0]
                         if not no_ceros:
@@ -1948,15 +1949,20 @@ class CalculadoraAlgebraLineal:
                             continue
                         if fila_cero_encontrada:
                             escalonada = False
-                        pivote = no_ceros[0]
-                        if pivotes and pivote <= pivotes[-1]:
+                        columna_pivote = no_ceros[0]
+                        if pivotes and columna_pivote <= pivotes[-1]:
                             escalonada = False
-                        if fila[pivote] != 1:
+                        if any(matriz[i][columna_pivote] != 0 for i in range(fila_pivote + 1, len(matriz))):
+                            escalonada = False
+                        if fila[columna_pivote] != 1:
                             reducida = False
-                        for otra in range(len(matriz)):
-                            if otra != len(pivotes) and matriz[otra][pivote] != 0:
-                                reducida = False
-                        pivotes.append(pivote)
+                        if any(
+                            matriz[i][columna_pivote] != 0
+                            for i in range(len(matriz)) if i != fila_pivote
+                        ):
+                            reducida = False
+                        pivotes.append(columna_pivote)
+                        fila_pivote += 1
                     return escalonada, reducida and escalonada, pivotes
                 escalonada, reducida, pivotes = _clasificar_escalonada(a)
                 resultado = [[1 if escalonada else 0, 1 if reducida else 0]]
