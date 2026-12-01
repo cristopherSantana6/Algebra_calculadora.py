@@ -182,5 +182,27 @@ class TestCargaEnFormularioReal(unittest.TestCase):
         self.root.withdraw()
 
 
+    def test_respuesta_razonamiento_automaticos_50_a_60(self):
+        dialogo = CargadorEjercicios(self.app)
+        for numero in range(50, 61):
+            dialogo.numero.set(str(numero))
+            self.root.update_idletasks()
+            self.assertEqual(self.app.ejercicio_cargado["id"], numero)
+            self.assertIn("RESPUESTA DE REFERENCIA", dialogo.texto_razonamiento.get("1.0", "end"))
+            self.assertTrue(dialogo.boton_razonamiento.winfo_manager())
+            if numero == 57:
+                payload = self.app.ejercicio_cargado_payload
+                self.assertEqual(payload["A"][0], [110, 140])
+                self.assertEqual(payload["b"], [295, 9, 48, 8])
+                self.assertIn("inconsistente", dialogo.etiqueta_comparacion.cget("text"))
+            dialogo._alternar_razonamiento()
+            self.assertFalse(dialogo._respuesta_visible)
+            dialogo._alternar_razonamiento()
+            self.assertTrue(dialogo._respuesta_visible)
+        dialogo.destroy()
+        self.root.update_idletasks()
+
+
+
 if __name__ == "__main__":
     unittest.main()
