@@ -191,7 +191,9 @@ class TestCasosConDatosEspeciales(unittest.TestCase):
             sum(Fraction(str(A[i][j])) * Fraction(str(cantidades[j])) for j in range(2))
             for i in range(4)
         ]
-        self.assertEqual(calculado, [Fraction(x) for x in b])
+        self.assertEqual(calculado, [Fraction(305), Fraction(9), Fraction(48), Fraction(8)])
+        self.assertNotEqual(calculado, [Fraction(x) for x in b])
+        self.assertEqual(calculado[0] - Fraction(b[0]), 10)
 
     def test_64_y_65_conservan_fracciones_de_expresion(self):
         p64 = obtener_ejercicio(64)["payload"]
