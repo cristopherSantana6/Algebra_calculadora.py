@@ -30,17 +30,17 @@ class TestCatalogoEjercicios(unittest.TestCase):
             68: ("II", "matrices"),
             79: ("II", "matrices"),
             95: ("II", "matrices"),
-            100: ("II", "lu_solve"),
-            109: ("IV", "bisection"),
-            118: ("IV", "newton_raphson"),
-            126: ("IV", "gauss_seidel"),
-            131: ("IV", "jacobi"),
+            100: ("II", "lu"),
+            109: ("IV", "biseccion"),
+            118: ("IV", "newton"),
+            126: ("IV", "iterativos"),
+            131: ("IV", "iterativos"),
         }
         for numero, (unidad, modulo) in esperado.items():
             with self.subTest(ejercicio=numero):
                 registro = obtener_ejercicio(numero)
                 self.assertEqual(registro["unit"], unidad)
-                self.assertEqual(registro["modulo_destino"], modulo)
+                self.assertEqual(SOLVER_TO_MODULE[registro["solver"]], modulo)
 
     def test_conserva_fracciones_exactas(self):
         registro = obtener_ejercicio(32)
