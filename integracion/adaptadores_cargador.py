@@ -569,6 +569,8 @@ def preparar_ejercicio(app, registro):
 
     app.ejercicio_cargado = deepcopy(registro)
     app.ejercicio_cargado_payload = deepcopy(payload)
+    app.ejercicio_vector_escalar_resta = solver == "vector_operations"
+    app.ejercicio_apartado_seleccionado = registro.get("_selected_part")
     return {
         "exercise_id": registro["id"],
         "solver": solver,
