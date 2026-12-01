@@ -51,8 +51,8 @@ def _verificar_reaccion(item):
     if len(left) + len(right) != len(especies):
         raise ValueError("La reacción y la lista de especies no coinciden.")
     def atoms(formula):
-        clean = re.sub(r"\\d*[+-]$", "", formula)
-        return dict((el, int(n or 1)) for el, n in re.findall(r"([A-Z][a-z]?)(\\d*)", clean))
+        clean = re.sub(r"\d*[+-]$", "", formula)
+        return dict((el, int(n or 1)) for el, n in re.findall(r"([A-Z][a-z]?)(\d*)", clean))
     totals = {}
     for formula, c in zip(left + right, coeff):
         sign = 1 if formula in left else -1
