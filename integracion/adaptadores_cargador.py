@@ -140,9 +140,11 @@ def _preparar_sistema(app, A, b, variables=None):
 
 
 def _preparar_matrices(app, A, B=None, C=None, operacion=None, escalar=None):
+    # Preflight completo antes de tocar dimensiones o entradas visibles.
     fa, ca = _validar_matriz(A, "Matriz A")
     B = B if B is not None else [[0]]
     fb, cb = _validar_matriz(B, "Matriz B")
+    fc_cc = _validar_matriz(C, "Matriz C") if C is not None else None
     app.filas_a.set(fa)
     app.columnas_a.set(ca)
     app.filas_b.set(fb)
@@ -156,7 +158,9 @@ def _preparar_matrices(app, A, B=None, C=None, operacion=None, escalar=None):
         existente.destroy()
     app.matriz_c_entries = None
     if C is not None:
-        fc, cc = _validar_matriz(C, "Matriz C")
+        fc, cc = fc_cc
+        if (fc, cc) != (len(C), len(C[0])):
+            raise ValueError("Las dimensiones de la matriz C no son válidas.")
         app._cargador_matriz_c_frame = ttk.Frame(
             app.marco_matrices, style="Card.TFrame"
         )
