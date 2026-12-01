@@ -374,6 +374,9 @@ def _preparar_errores(app, solver, payload):
 
 
 def _planificar_sistema(solver, payload):
+    if solver == "parameter_linear_combination":
+        A = _columnas_a_matriz(payload["vectors"])
+        return A, payload["target"], [f"c{i+1}" for i in range(len(payload["vectors"]))]
     if solver == "chemical_balance":
         return _matriz_balance_quimico(payload)
     if solver == "economic_input_output":
