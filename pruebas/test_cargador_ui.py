@@ -210,6 +210,7 @@ class TestCargaEnFormularioReal(unittest.TestCase):
 
     def test_resultado_real_del_solver_se_vincula_al_razonamiento(self):
         dialogo = CargadorEjercicios(self.app)
+        self.app._ventana_cargador_ejercicios = dialogo
         dialogo.numero.set("50")
         self.root.update()
         self.app.resolver_jordan()
