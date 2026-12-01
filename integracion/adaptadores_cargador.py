@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from fractions import Fraction
+import tkinter.ttk as ttk
 
 
 SOLVER_TO_MODULE = {
@@ -156,7 +157,7 @@ def _preparar_matrices(app, A, B=None, C=None, operacion=None, escalar=None):
     app.matriz_c_entries = None
     if C is not None:
         fc, cc = _validar_matriz(C, "Matriz C")
-        app._cargador_matriz_c_frame = __import__("tkinter").ttk.Frame(
+        app._cargador_matriz_c_frame = ttk.Frame(
             app.marco_matrices, style="Card.TFrame"
         )
         app._cargador_matriz_c_frame.pack(fill="x", pady=(5, 10))
@@ -246,9 +247,9 @@ def _economia_a_sistema(payload):
     porcentajes = payload["sales_percent_by_seller"]
     n = len(sectores)
     # M[seller,buyer] contiene la participación vendida por el sector seller.
-    M = [[float(porcentajes[s][b]) / 100 for b in sectores] for s in sectores]
-    A = [[(1.0 if i == j else 0.0) - M[j][i] for j in range(n)] for i in range(n)]
-    b = [0.0] * n
+    M = [[Fraction(str(porcentajes[s][b])) / 100 for b in sectores] for s in sectores]
+    A = [[(Fraction(1) if i == j else Fraction(0)) - M[j][i] for j in range(n)] for i in range(n)]
+    b = [Fraction(0)] * n
     conocido = payload.get("known_price", {})
     for sector, precio in conocido.items():
         fila = sectores.index(sector)
@@ -416,9 +417,6 @@ def preparar_ejercicio(app, registro):
         _validar_vector(payload.get("b"), "Vector b", esperado=len(payload["A"]))
 
     module = SOLVER_TO_MODULE[solver]
-    app.ejercicio_cargado = deepcopy(registro)
-    app.ejercicio_cargado_payload = deepcopy(payload)
-
     if plan_sistema is not None:
         _preparar_sistema(app, *plan_sistema)
     elif solver in ("newton_raphson",):
@@ -430,20 +428,41 @@ def preparar_ejercicio(app, registro):
     elif solver == "lu_solve":
         _preparar_lu(app, payload)
     elif solver == "positional_notation":
+        apartado = registro.get("_selected_part")
+        if apartado:
+            payload = {apartado: payload[apartado]}
         _preparar_posicional(app, payload)
     elif solver in ("true_error", "differential_error", "maclaurin_exp"):
+        if solver == "true_error" and registro.get("_selected_part") is not None:
+            medidas = payload.get("measurements", [])
+            nombre = registro["_selected_part"]
+            coincidencia = next((m for m in medidas if m.get("name") == nombre), None)
+            if coincidencia is not None:
+                payload = {"measurements": [coincidencia]}
         _preparar_errores(app, solver, payload)
     elif solver in ("matrix_vector", "matrix_distributive"):
-        _preparar_matriz_vector(
-            app, payload["A"], payload.get("u"), payload.get("v")
-        )
+        vector_v = payload.get("v")
+        vector_u = payload.get("u")
+        dimension = len(payload["A"][0])
+        if vector_v is None:
+            vector_v = [0] * dimension
+        if vector_u is None:
+            vector_u = [0] * dimension
+        _preparar_matriz_vector(app, payload["A"], vector_u, vector_v)
     elif solver == "vector_operations":
-        caso = payload.get("cases", [])[0]
+        casos = payload.get("cases", [])
+        if not casos:
+            raise ValueError("El ejercicio vectorial no tiene apartados.")
+        apartado = registro.get("_selected_part", "a")
+        indice = ord(str(apartado).lower()[0]) - ord("a") if str(apartado).lower()[:1].isalpha() else int(apartado)
+        indice = max(0, min(indice, len(casos) - 1))
+        caso = casos[indice]
         _preparar_vectores(
             app, [[0] * len(caso["u"]), [0] * len(caso["v"])],
             vector_a=caso["u"], vector_b=caso["v"], escalar=2
         )
-        app.ejercicio_cargado_payload["cases_restantes"] = deepcopy(payload.get("cases", [])[1:])
+        app.ejercicio_casos_restantes = deepcopy(casos)
+        app.ejercicio_apartado_actual = indice
     elif solver in ("vector_independence", "polynomial_independence"):
         vectors = payload.get("vectors")
         if solver == "polynomial_independence":
@@ -451,9 +470,12 @@ def preparar_ejercicio(app, registro):
             vectors = [[p.get("x", 0), p.get("x2", 0)] for p in polynomials]
         elif isinstance(vectors, dict):
             pares = payload.get("pairs") or []
-            nombres = pares[0].split(",") if pares else list(vectors)[:2]
+            elegido = registro.get("_selected_part")
+            indice = (list(pares).index(elegido) if elegido in pares else 0) if pares else 0
+            nombres = pares[indice].split(",") if pares else list(vectors)[:2]
             vectors = [vectors[n.strip()] for n in nombres]
-            app.ejercicio_pares_restantes = deepcopy(pares[1:])
+            app.ejercicio_pares_restantes = deepcopy(pares)
+            app.ejercicio_apartado_actual = indice
         _preparar_vectores(app, vectors)
     elif solver == "vector_equation":
         A = _columnas_a_matriz(payload["vectors"])
@@ -476,6 +498,9 @@ def preparar_ejercicio(app, registro):
                 A = matrices[sub]
                 app.ejercicio_matrices_apartados = deepcopy(matrices)
             B = payload.get("B")
+            if solver == "cramer":
+                _validar_vector(payload.get("b"), "Vector b", esperado=len(A))
+                B = [[valor] for valor in payload["b"]]
             operation = {
                 "determinant": "Determinante por cofactores (det A)",
                 "inverse": "Inversa por adjunta (A⁻¹)" if payload.get("method") == "determinant" else "Inversa por Gauss-Jordan (A⁻¹)",
@@ -508,9 +533,19 @@ def preparar_ejercicio(app, registro):
         if A is None:
             raise ValueError("El payload no contiene la matriz A.")
         C = payload.get("C")
-        if solver == "matrix_expression" and registro.get("id") == 64:
-            C = payload.get("C")
-        _preparar_matrices(app, A, B, C=C, operacion=operation)
+        if solver == "matrix_expression":
+            if registro.get("id") == 64:
+                C = payload.get("C")
+                operation = "(A − 5/3 B) · C"
+            elif registro.get("id") == 65:
+                C = payload.get("C")
+                operation = "A · (B − 1/2 C)"
+            elif registro.get("id") == 68:
+                operation = "Aᵀ − A·B"
+        _preparar_matrices(
+            app, A, B, C=C, operacion=operation,
+            escalar=payload.get("r") if solver == "matrix_property" else None
+        )
     else:
         # Todos los solver declarados tienen un módulo de destino. Un solver que
         # aún carezca de formulario dedicado se muestra en su módulo y mantiene
@@ -518,6 +553,8 @@ def preparar_ejercicio(app, registro):
         app.ejercicio_adaptador_pendiente = solver
         app.mostrar_vista(module)
 
+    app.ejercicio_cargado = deepcopy(registro)
+    app.ejercicio_cargado_payload = deepcopy(payload)
     return {
         "exercise_id": registro["id"],
         "solver": solver,
