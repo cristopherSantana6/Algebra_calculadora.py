@@ -8,10 +8,12 @@ from modulos.modulo_matrices import (  # noqa: F401
     comprobar_traspuesta_del_producto,
     inversa_por_adjunta,
     multiplicar_matrices,
+    multiplicar_matriz_escalar,
     restar_matrices,
     sumar_matrices,
     trasponer_matriz,
 )
+from utilidades.fracciones import formatear_fraccion, leer_fraccion
 
 CAPACIDAD_PILA = 7
 BASES = ("A", "B")
@@ -21,8 +23,21 @@ BINARIOS = ("+", "-", "*")
 POSTFIJOS = ("T", "INV")
 TODOS_LOS_TOKENS = OPERANDOS + BINARIOS + POSTFIJOS + ("(", ")")
 
+# El producto por escalar es un token que lleva su valor: «c:-2», «c:1/2».
+ESCALAR = "c:"
+
 # Cómo se escribe cada token en la tira de la expresión.
 _TEXTO = {"+": " + ", "-": " − ", "*": " · ", "T": "ᵀ", "INV": "⁻¹"}
+
+
+def token_escalar(texto):
+    """Crea el token «multiplicar por c»; genera ValueError si c no es un número."""
+    return ESCALAR + formatear_fraccion(leer_fraccion(texto))
+
+
+def es_escalar(token):
+    """True si el token es un producto por escalar."""
+    return token.startswith(ESCALAR)
 
 
 def abiertos(tokens):
@@ -34,10 +49,13 @@ def siguientes_permitidos(tokens):
     """Devuelve el conjunto de tokens que se pueden agregar después de `tokens`.
 
     Tras un operando, «)» o un postfijo solo caben un operador, un postfijo o «)»;
-    al inicio, tras un operador binario o tras «(» solo caben un operando o «(».
+    al inicio, tras un operador binario o tras «(» solo caben un operando, «(» o un
+    escalar («c»). Tras un escalar solo caben un operando o «(».
     """
-    if not tokens or tokens[-1] in BINARIOS or tokens[-1] == "(":
+    if tokens and es_escalar(tokens[-1]):
         return set(OPERANDOS) | {"("}
+    if not tokens or tokens[-1] in BINARIOS or tokens[-1] == "(":
+        return set(OPERANDOS) | {"(", "c"}
     permitidos = set(BINARIOS) | set(POSTFIJOS)
     if abiertos(tokens) > 0:
         permitidos.add(")")
@@ -46,12 +64,22 @@ def siguientes_permitidos(tokens):
 
 def esta_completa(tokens):
     """Una expresión se puede evaluar si termina en operando, postfijo o «)» y está balanceada."""
-    return bool(tokens) and tokens[-1] not in BINARIOS and tokens[-1] != "(" and abiertos(tokens) == 0
+    if not tokens or tokens[-1] in BINARIOS or tokens[-1] == "(" or es_escalar(tokens[-1]):
+        return False
+    return abiertos(tokens) == 0
 
 
 def texto_expresion(tokens):
     """Convierte los tokens en el texto de solo lectura, por ejemplo «(A · Bᵀ) − (A⁻¹ · B)»."""
-    return "".join(_TEXTO.get(t, t) for t in tokens)
+    partes = []
+    for t in tokens:
+        if es_escalar(t):
+            c = t[len(ESCALAR):]
+            # Los negativos y las fracciones van entre paréntesis para que se lean bien.
+            partes.append(f"{c} · " if c.isdigit() else f"({c}) · ")
+        else:
+            partes.append(_TEXTO.get(t, t))
+    return "".join(partes)
 
 
 def nombres_usados(tokens):
@@ -66,8 +94,8 @@ def nombres_usados(tokens):
 def parsear(tokens):
     """Convierte los tokens en un árbol de tuplas por descenso recursivo.
 
-    Precedencia: postfijos (ᵀ, ⁻¹) > producto > suma y resta. Nodos:
-    ("op", nombre), ("post", token, hijo) y ("bin", token, izquierda, derecha).
+    Precedencia: postfijos (ᵀ, ⁻¹) > escalar > producto > suma y resta. Nodos:
+    ("op", nombre), ("post", token, hijo), ("esc", c, hijo) y ("bin", token, izquierda, derecha).
     """
     if not esta_completa(tokens):
         raise ValueError("La expresión está incompleta.")
@@ -87,11 +115,19 @@ def parsear(tokens):
 
     def productos():
         nonlocal posicion
-        nodo = postfijos()
+        nodo = escalados()
         while actual() == "*":
             posicion += 1
-            nodo = ("bin", "*", nodo, postfijos())
+            nodo = ("bin", "*", nodo, escalados())
         return nodo
+
+    def escalados():
+        nonlocal posicion
+        token = actual()
+        if token is not None and es_escalar(token):
+            posicion += 1
+            return ("esc", token[len(ESCALAR):], postfijos())
+        return postfijos()
 
     def postfijos():
         nonlocal posicion
@@ -125,6 +161,8 @@ def evaluar(arbol, contexto):
         if arbol[1] not in contexto:
             raise ValueError(f"{arbol[1]} no tiene ningún resultado guardado.")
         return [fila[:] for fila in contexto[arbol[1]]]
+    if tipo == "esc":
+        return multiplicar_matriz_escalar(evaluar(arbol[2], contexto), leer_fraccion(arbol[1]))
     if tipo == "post":
         interior = evaluar(arbol[2], contexto)
         if arbol[1] == "T":

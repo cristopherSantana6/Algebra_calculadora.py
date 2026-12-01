@@ -54,6 +54,7 @@ from interfaces.ventana_proceso import VentanaProceso
 from interfaces.ventana_matriz import crear_matriz_visual, crear_vector_visual
 from algoritmos.expresiones import (
     BASES, CAPACIDAD_PILA, GUARDADOS, OPERANDOS, comprobar_traspuesta_del_producto, evaluar_tokens, nombres_usados,
+    token_escalar,
 )
 from modelos.memoria_matrices import ConstructorExpresion, MatricesBase, PilaResultados
 from modelos.sistema_ecuaciones import SistemaEcuaciones
@@ -2305,12 +2306,12 @@ class CalculadoraAlgebraLineal:
                 self.botones_eliminar.append(quitar)
 
         # Fila de operadores: siete símbolos, deshacer y limpiar (9 columnas).
-        operadores = [("+", "+"), ("-", "−"), ("*", "·"), ("T", "ᵀ"), ("INV", "⁻¹"), ("(", "("), (")", ")")]
+        operadores = [("+", "+"), ("-", "−"), ("*", "·"), ("T", "ᵀ"), ("INV", "⁻¹"), ("(", "("), (")", ")"), ("c", "c·")]
         for columna, (token, texto) in enumerate(operadores):
             boton = ttk.Button(panel, text=texto, style="Sym.TButton", width=0, command=lambda t=token: self.pulsar_token(t))
             boton.grid(row=4, column=columna, padx=1, pady=(8, 0), sticky="ew")
             self.botones_token[token] = boton
-        ttk.Button(panel, text="⌫", style="Sym.TButton", width=0, command=self.deshacer_token).grid(row=4, column=7, columnspan=2, padx=1, pady=(8, 0), sticky="ew")
+        ttk.Button(panel, text="⌫", style="Sym.TButton", width=0, command=self.deshacer_token).grid(row=4, column=8, padx=1, pady=(8, 0), sticky="ew")
 
         self.etiqueta_expresion = ttk.Label(panel, textvariable=self.texto_expresion, style="ExprAyuda.TLabel", wraplength=380, justify="left")
         self.etiqueta_expresion.grid(row=5, column=0, columnspan=9, sticky="w", pady=(8, 2))
@@ -2331,6 +2332,9 @@ class CalculadoraAlgebraLineal:
         ttk.Button(panel, text="Nueva sesión", style="Slot.TButton", command=self.nueva_sesion).grid(row=7, column=0, columnspan=3, padx=1, pady=(6, 0), sticky="ew")
         ttk.Button(panel, text="Borrar todo", style="Slot.TButton", command=self.limpiar_expresion).grid(row=7, column=3, columnspan=3, padx=1, pady=(6, 0), sticky="ew")
         ttk.Label(panel, textvariable=self.texto_memoria, style="CardSubtitle.TLabel", anchor="e").grid(row=7, column=6, columnspan=3, padx=1, pady=(6, 0), sticky="ew")
+        # Valor que inserta el botón «c·» (el mismo de la operación c · A).
+        ttk.Label(panel, text="c =", style="CardSubtitle.TLabel", anchor="e").grid(row=8, column=0, padx=1, pady=(6, 0), sticky="ew")
+        ttk.Entry(panel, textvariable=self.escalar_matriz, width=5, justify="center").grid(row=8, column=1, columnspan=2, padx=1, pady=(6, 0), sticky="ew")
         # Al pasar el cursor por un botón apagado, la guía explica por qué no se puede pulsar.
         for token, boton in self.botones_token.items():
             boton.bind("<Enter>", lambda _e, t=token: self._ayuda_token(t))
@@ -2348,7 +2352,7 @@ class CalculadoraAlgebraLineal:
             return None
         if token == ")":
             return "No hay ningún paréntesis abierto que cerrar."
-        if token in OPERANDOS or token == "(":
+        if token in OPERANDOS or token in ("(", "c"):
             return "Ahora va un operador, ᵀ, ⁻¹ o «)»."
         return "Aquí va una matriz (A, B, R1–R7) o «(»."
 
@@ -2392,6 +2396,12 @@ class CalculadoraAlgebraLineal:
 
     def pulsar_token(self, token):
         """Agrega el token pulsado a la expresión."""
+        if token == "c":
+            try:
+                token = token_escalar(self.escalar_matriz.get())
+            except ValueError as error:
+                messagebox.showerror("Escalar inválido", str(error))
+                return
         self.constructor.agregar(token)
         self._actualizar_constructor()
 

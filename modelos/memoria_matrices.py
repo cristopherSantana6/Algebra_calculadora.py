@@ -9,6 +9,7 @@ from collections import deque
 from algoritmos.expresiones import (
     CAPACIDAD_PILA,
     GUARDADOS,
+    es_escalar,
     esta_completa,
     siguientes_permitidos,
     texto_expresion,
@@ -120,7 +121,8 @@ class ConstructorExpresion:
 
     def agregar(self, token):
         """Agrega un token; si no es válido en este punto genera ValueError."""
-        if token not in siguientes_permitidos(self.tokens):
+        tipo = "c" if es_escalar(token) else token
+        if tipo not in siguientes_permitidos(self.tokens):
             raise ValueError(f"«{token}» no se puede agregar después de «{self.texto or 'el inicio'}».")
         self.tokens.append(token)
 
