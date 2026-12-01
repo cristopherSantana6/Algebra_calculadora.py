@@ -11,6 +11,49 @@ from copy import deepcopy
 from functools import lru_cache
 from pathlib import Path
 
+MODULOS_DESTINO = {
+    "gauss_jordan": "Entrada de Matriz / Gauss-Jordan",
+    "gauss_jordan_parametric": "Entrada de Matriz / Gauss-Jordan",
+    "linear_system": "Entrada de Matriz",
+    "matrix_equation": "Entrada de Matriz",
+    "word_problem_linear_system": "Entrada de Matriz",
+    "chemical_balance": "Entrada de Matriz",
+    "network_flow": "Entrada de Matriz",
+    "mixture_linear_system": "Entrada de Matriz",
+    "economic_input_output": "Entrada de Matriz",
+    "resource_allocation": "Entrada de Matriz",
+    "investment_linear_system": "Entrada de Matriz",
+    "linear_combination": "Entrada de Matriz",
+    "parameter_linear_combination": "Entrada de Matriz / combinación lineal",
+    "vector_equation": "Entrada de Matriz",
+    "rref": "Operaciones Matriciales / RREF",
+    "rref_classification": "Operaciones Matriciales / clasificación",
+    "determinant": "Operaciones Matriciales / determinantes",
+    "determinant_independence": "Operaciones Matriciales / determinantes",
+    "det_product": "Operaciones Matriciales / determinantes",
+    "inverse": "Operaciones Matriciales / inversa",
+    "invertibility": "Operaciones Matriciales / invertibilidad",
+    "inverse_adjugate": "Operaciones Matriciales / inversa por adjunta",
+    "inverse_gauss_jordan": "Operaciones Matriciales / inversa por Gauss-Jordan",
+    "cramer": "Operaciones Matriciales / Cramer",
+    "matrix_expression": "Operaciones Matriciales",
+    "matrix_property": "Operaciones Matriciales / propiedades",
+    "matrix_distributive": "Matriz por Vector",
+    "matrix_vector": "Matriz por Vector",
+    "vector_operations": "Operaciones de Vectores",
+    "vector_independence": "Operaciones de Vectores / independencia",
+    "polynomial_independence": "Operaciones de Vectores / independencia",
+    "lu_solve": "Factorización LU",
+    "positional_notation": "Métodos Numéricos / Notación Posicional",
+    "differential_error": "Métodos Numéricos / Errores Numéricos",
+    "true_error": "Métodos Numéricos / Errores Numéricos",
+    "maclaurin_exp": "Métodos Numéricos / Errores Numéricos",
+    "bisection": "Métodos Numéricos / Bisección",
+    "newton_raphson": "Métodos Numéricos / Newton-Raphson",
+    "jacobi": "Métodos Numéricos / Jacobi",
+    "gauss_seidel": "Métodos Numéricos / Gauss-Seidel",
+}
+
 RUTA_CATALOGO = (
     Path(__file__).resolve().parent
     / "datos"
@@ -40,13 +83,27 @@ def _adaptar_compatibilidad(registro):
     item["unidad"] = item.get("unit")
     item["tema"] = item.get("topic")
     item["metodo"] = item.get("solver")
-    item["modulo_destino"] = item.get("solver")
+    item["modulo_destino"] = MODULOS_DESTINO.get(item.get("solver"), "Módulo pendiente")
     item["pagina_pdf"] = item.get("source_page")
     item["enunciado"] = item.get("statement")
     item["parametros"] = item.get("payload")
     item["estado_datos"] = item.get("transcription_status")
     item["configuracion"] = item.get("payload", {}).get("configuration", {})
-    item["subejercicios"] = item.get("payload", {}).get("cases", [])
+    payload = item.get("payload", {})
+    apartados = payload.get("cases")
+    if apartados is None and isinstance(payload.get("matrices"), dict):
+        apartados = list(payload["matrices"])
+    if apartados is None:
+        apartados = payload.get("pairs")
+    if apartados is None:
+        apartados = payload.get("measurements")
+    if apartados is None and payload.get("expressions"):
+        apartados = payload["expressions"]
+    if apartados is None:
+        apartados = [key for key in ("binary", "decimal", "decimal_b") if key in payload]
+    if apartados is None and isinstance(payload.get("subparts"), dict):
+        apartados = list(payload["subparts"])
+    item["subejercicios"] = deepcopy(apartados or [])
     return item
 
 @lru_cache(maxsize=131)
