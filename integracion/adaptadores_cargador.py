@@ -457,6 +457,12 @@ def preparar_ejercicio(app, registro):
         if vector_u is None:
             vector_u = [0] * dimension
         _preparar_matriz_vector(app, payload["A"], vector_u, vector_v)
+    elif solver == "linear_combination":
+        A = payload["A"]
+        m, n = _validar_matriz(A, "Matriz de vectores generadores")
+        b = _validar_vector(payload["b"], "Vector objetivo", esperado=m)
+        vectors = [[A[i][j] for i in range(m)] for j in range(n)]
+        _preparar_vectores(app, vectors, vector_a=b)
     elif solver == "vector_operations":
         casos = payload.get("cases", [])
         if not casos:
@@ -548,9 +554,12 @@ def preparar_ejercicio(app, registro):
             raise ValueError("El payload no contiene la matriz A.")
         C = payload.get("C")
         if solver == "matrix_expression":
-            if registro.get("id") == 68 and registro.get("_selected_part") in (payload.get("expressions") or []):
-                selected_expression = registro["_selected_part"]
-                operation = "Aᵀ − A·B" if "A^T" in selected_expression or "Aᵀ" in selected_expression else "A·B − Bᵀ"
+            if registro.get("id") == 68:
+                selected_expression = registro.get("_selected_part")
+                if selected_expression in (payload.get("expressions") or []):
+                    operation = "Aᵀ − A·B" if "A^T" in selected_expression or "Aᵀ" in selected_expression else "A·B − Bᵀ"
+                else:
+                    operation = "Aᵀ − A·B"
             if registro.get("id") == 64:
                 C = payload.get("C")
                 operation = "(A − 5/3 B) · C"
