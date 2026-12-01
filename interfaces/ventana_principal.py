@@ -133,6 +133,10 @@ class CalculadoraAlgebraLineal:
         "A·B − Bᵀ": (True, True, "Calcula A·B menos la traspuesta de B."),
         "(A − 5/3 B) · C": (True, True, "Resta A − (5/3)B y multiplica el resultado por C."),
         "A · (B − 1/2 C)": (True, True, "Resta B − (1/2)C y multiplica A por el resultado."),
+        "Forma escalonada reducida (RREF)": (True, False, "Reduce la matriz A sin tratar ninguna columna como términos independientes."),
+        "Clasificar forma escalonada": (True, False, "Clasifica las matrices del ejercicio como escalonadas o escalonadas reducidas."),
+        "Verificar (r(A+B))ᵀ = r(Aᵀ+Bᵀ)": (True, True, "Comprueba la propiedad de escalar y trasponer suma de matrices."),
+        "Verificar det(AB)=det(A)det(B)": (True, True, "Calcula det(A), det(B) y det(AB) y compara ambos lados."),
     }
 
     # Botones por grupo: (título, [(nombre de la operación, texto del botón), ...]).
@@ -147,7 +151,8 @@ class CalculadoraAlgebraLineal:
                           ("Determinante por reducción de filas (det A)", "Reducción"),
                           ("Determinante por Sarrus (det A)", "Sarrus")]),
         ("Sistema Ax = b", [("Regla de Cramer (Ax = b)", "Cramer")]),
-        ("Operaciones del examen", [("Aᵀ − A·B", "Aᵀ − AB"), ("A·B − Bᵀ", "AB − Bᵀ"), ("(A − 5/3 B) · C", "(A−5/3B)C"), ("A · (B − 1/2 C)", "A(B−1/2C)")]),
+        ("Operaciones del examen", [("Aᵀ − A·B", "Aᵀ − AB"), ("A·B − Bᵀ", "AB − Bᵀ"), ("(A − 5/3 B) · C", "(A−5/3B)C"), ("A · (B − 1/2 C)", "A(B−1/2C)"), ("Verificar (r(A+B))ᵀ = r(Aᵀ+Bᵀ)", "Propiedad r"), ("Verificar det(AB)=det(A)det(B)", "det(AB)")]),
+        ("RREF y clasificación", [("Forma escalonada reducida (RREF)", "RREF"), ("Clasificar forma escalonada", "Clasificar")]),
     ]
 
     # Valores iniciales; se reemplazan por la paleta guardada en disco.
@@ -1748,6 +1753,11 @@ class CalculadoraAlgebraLineal:
                 return "B y C deben tener las mismas dimensiones."
             if ca != fb:
                 return "Las columnas de A deben coincidir con las filas de B."
+        if nombre == "Verificar (r(A+B))ᵀ = r(Aᵀ+Bᵀ)" and (fa, ca) != (fb, cb):
+            return "A y B deben tener las mismas dimensiones."
+        if nombre == "Verificar det(AB)=det(A)det(B)":
+            if fa != ca or fb != cb or ca != fb:
+                return "A y B deben ser cuadradas y del mismo orden."
         return None
 
     def actualizar_botones_matrices(self):
@@ -1902,6 +1912,76 @@ class CalculadoraAlgebraLineal:
                 titulo = "Operación matricial A·(B − 1/2 C)"
                 formula = "A · (B − 1/2 C)"
                 explicacion = "Se conserva la fracción exacta 1/2. Primero se calcula B − (1/2)C y luego se multiplica por A."
+            elif op == "Forma escalonada reducida (RREF)":
+                n_columnas = len(a[0])
+                aumentada = [list(fila) + [0] for fila in a]
+                reducida_aug, pivotes, inconsistente, pasos_rref = gauss_jordan(aumentada, n_columnas)
+                resultado = [fila[:n_columnas] for fila in reducida_aug]
+                titulo = "Forma escalonada reducida (RREF)"
+                formula = "A → RREF(A)"
+                explicacion = "Se agrega una columna nula auxiliar para reutilizar el procedimiento Gauss-Jordan de la calculadora. Se muestran únicamente las columnas de la matriz original."
+                comprobacion = {"pivotes": pivotes, "pasos": pasos_rref, "inconsistente": inconsistente}
+            elif op == "Clasificar forma escalonada":
+                def _clasificar_escalonada(matriz):
+                    pivotes = []
+                    fila_cero_encontrada = False
+                    escalonada = True
+                    reducida = True
+                    for fila in matriz:
+                        no_ceros = [j for j, valor in enumerate(fila) if valor != 0]
+                        if not no_ceros:
+                            fila_cero_encontrada = True
+                            continue
+                        if fila_cero_encontrada:
+                            escalonada = False
+                        pivote = no_ceros[0]
+                        if pivotes and pivote <= pivotes[-1]:
+                            escalonada = False
+                        if fila[pivote] != 1:
+                            reducida = False
+                        for otra in range(len(matriz)):
+                            if otra != len(pivotes) and matriz[otra][pivote] != 0:
+                                reducida = False
+                        pivotes.append(pivote)
+                    return escalonada, reducida and escalonada, pivotes
+                escalonada, reducida, pivotes = _clasificar_escalonada(a)
+                resultado = [[1 if escalonada else 0, 1 if reducida else 0]]
+                titulo = "Clasificación de la matriz"
+                formula = "Forma escalonada / forma escalonada reducida"
+                explicacion = (
+                    ("La matriz está en forma escalonada." if escalonada else "La matriz no está en forma escalonada.")
+                    + (" También está en forma escalonada reducida." if reducida else " No cumple todos los criterios de forma escalonada reducida.")
+                    + f" Columnas pivote (base 1): {[p + 1 for p in pivotes]}."
+                )
+                comprobacion = None
+            elif op == "Verificar (r(A+B))ᵀ = r(Aᵀ+Bᵀ)":
+                r_escalar = leer_fraccion(self.escalar_matriz.get())
+                izquierda_prop = trasponer_matriz(multiplicar_matriz_escalar(sumar_matrices(a, b), r_escalar))
+                derecha_prop = multiplicar_matriz_escalar(
+                    sumar_matrices(trasponer_matriz(a), trasponer_matriz(b)), r_escalar
+                )
+                coincide = izquierda_prop == derecha_prop
+                resultado = derecha_prop
+                titulo = "Propiedad de escalar y traspuesta"
+                formula = "(r(A+B))ᵀ = r(Aᵀ+Bᵀ)"
+                explicacion = "Se calculan ambos lados de la identidad con las matrices originales y el escalar indicado."
+                comprobacion = {"lado_izquierdo": izquierda_prop, "lado_derecho": derecha_prop, "coincide": coincide}
+            elif op == "Verificar det(AB)=det(A)det(B)":
+                producto_ab = multiplicar_matrices(a, b)
+                det_a = determinante(a)
+                det_b = determinante(b)
+                det_ab = determinante(producto_ab)
+                lado_derecho = det_a * det_b
+                coincide = det_ab == lado_derecho
+                resultado = [[det_ab]]
+                titulo = "Propiedad del determinante del producto"
+                formula = "det(AB) = det(A)·det(B)"
+                explicacion = (
+                    f"det(A)={formatear_numero(det_a)}; det(B)={formatear_numero(det_b)}; "
+                    f"det(AB)={formatear_numero(det_ab)}; det(A)det(B)={formatear_numero(lado_derecho)}. "
+                    + ("La identidad se cumple." if coincide else "La identidad no se verificó.")
+                )
+                comprobacion = {"det_A": det_a, "det_B": det_b, "det_AB": det_ab, "producto": lado_derecho, "coincide": coincide}
             elif op == "Regla de Cramer (Ax = b)":
                 b_vector = [fila[0] for fila in b]
                 cramer = resolver_cramer(a, b_vector)
@@ -2068,6 +2148,10 @@ class CalculadoraAlgebraLineal:
             expresion = "(A − 5/3 B)·C"
         elif op == "A · (B − 1/2 C)":
             expresion = "A·(B − 1/2 C)"
+        elif op in ("Forma escalonada reducida (RREF)", "Clasificar forma escalonada"):
+            expresion = op
+        elif op in ("Verificar (r(A+B))ᵀ = r(Aᵀ+Bᵀ)", "Verificar det(AB)=det(A)det(B)"):
+            expresion = op
         elif op == "Suma (A + B)":
             expresion = f"{ea} + {eb}"
         elif op == "Resta (A - B)":
