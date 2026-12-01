@@ -34,6 +34,9 @@ class VistaMetodosNumericos:
         self.limite_b = tk.StringVar(value="")
         self.tolerancia = tk.StringVar(value="")
         self.iteraciones = tk.StringVar(value="")
+        self.tolerancia_porcentual = False
+        self.iteraciones_fijas = None
+        self.incluir_signo_producto = False
         self.ultimo_resultado = None
 
         # Variables para Notación Posicional
@@ -367,7 +370,10 @@ class VistaMetodosNumericos:
                 self.limite_a.get(),
                 self.limite_b.get(),
                 self.tolerancia.get(),
-                self.iteraciones.get()
+                self.iteraciones.get(),
+                tolerancia_porcentual=self.tolerancia_porcentual,
+                iteraciones_fijas=self.iteraciones_fijas,
+                incluir_signo_producto=self.incluir_signo_producto
             )
 
         except (ValueError, OverflowError) as error:
@@ -466,7 +472,7 @@ class VistaMetodosNumericos:
 
         columnas = (
             "k", "a", "b", "xr",
-            "fa", "fb", "fr", "eb", "er"
+            "fa", "fb", "fr", "eb", "er", "signo"
         )
 
         tabla = ttk.Treeview(
@@ -485,7 +491,8 @@ class VistaMetodosNumericos:
             "fb": "f(b)",
             "fr": "f(xr)",
             "eb": "Eb",
-            "er": "Error relativo"
+            "er": "Error relativo (%)" if datos.get("tolerancia_porcentual") else "Error relativo",
+            "signo": "signo f(a)·f(xr)"
         }
 
         for columna in columnas:
@@ -504,7 +511,8 @@ class VistaMetodosNumericos:
                 "fb": 100,
                 "fr": 110,
                 "eb": 95,
-                "er": 115
+                "er": 115,
+                "signo": 105
             }
 
             tabla.column(
@@ -542,7 +550,8 @@ class VistaMetodosNumericos:
                     self.formato(paso["fb"]),
                     self.formato(paso["fr"]),
                     self.formato(paso["eb"]),
-                    self.formato(paso["error_relativo"])
+                    self.formato(paso["error_relativo"]),
+                    paso.get("signo_fa_fr") or "—"
                 )
             )
 
