@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 
 from catalogo_ejercicios import obtener_ejercicio
+from integracion.respuestas_problemas import obtener_respuesta, texto_respuesta, verificar_referencia
 
 
 class CargadorEjercicios(tk.Toplevel):
@@ -20,7 +21,10 @@ class CargadorEjercicios(tk.Toplevel):
         self.apartado = tk.StringVar(master=self, value="")
         self.registro_actual = None
         self.opciones_apartado = []
+        self._respuesta_visible = False
+        self._ultimo_id_respuesta = None
         self._construir()
+        self.numero.trace_add("write", self._numero_cambiado)
         self.protocol("WM_DELETE_WINDOW", self.destroy)
         self.grab_set()
         self.update_idletasks()
@@ -68,6 +72,24 @@ class CargadorEjercicios(tk.Toplevel):
         self.boton_apartado.pack(fill="x")
         self.marco_apartados.pack_forget()
 
+        self.boton_razonamiento = ttk.Button(
+            self, text="＋ Respuesta y razonamiento", command=self._alternar_razonamiento
+        )
+        self.marco_razonamiento = ttk.Frame(self)
+        self.texto_razonamiento = tk.Text(
+            self.marco_razonamiento, width=58, height=14, wrap="word",
+            font=("Segoe UI", 9), relief="flat", padx=8, pady=7,
+            background="#F5F7F8", foreground="#263238"
+        )
+        barra = ttk.Scrollbar(self.marco_razonamiento, orient="vertical",
+                              command=self.texto_razonamiento.yview)
+        self.texto_razonamiento.configure(yscrollcommand=barra.set, state="disabled")
+        self.texto_razonamiento.pack(side="left", fill="both", expand=True)
+        barra.pack(side="right", fill="y")
+        self.etiqueta_comparacion = ttk.Label(
+            self.marco_razonamiento, text="", wraplength=390
+        )
+        self.etiqueta_comparacion.pack(fill="x", anchor="w", pady=(5, 0))
         ttk.Label(self, textvariable=self.estado, wraplength=390).pack(anchor="w")
 
     @staticmethod
