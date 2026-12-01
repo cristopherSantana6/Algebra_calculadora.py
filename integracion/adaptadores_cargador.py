@@ -80,7 +80,7 @@ def _validar_matriz(matriz, nombre="Matriz", max_dim=8):
         for j, valor in enumerate(fila):
             if isinstance(valor, str) and valor.strip() == "":
                 raise ValueError(f"{nombre}[{i+1},{j+1}] está vacío.")
-            if not isinstance(valor, (int, float, str)):
+            if not isinstance(valor, (int, float, str, Fraction)):
                 raise ValueError(f"{nombre}[{i+1},{j+1}] tiene un tipo no permitido.")
     return filas, columnas
 
@@ -93,7 +93,7 @@ def _validar_vector(vector, nombre="Vector", esperado=None, max_dim=8):
     for i, valor in enumerate(vector):
         if isinstance(valor, str) and not valor.strip():
             raise ValueError(f"{nombre}[{i+1}] está vacío.")
-        if not isinstance(valor, (int, float, str)):
+        if not isinstance(valor, (int, float, str, Fraction)):
             raise ValueError(f"{nombre}[{i+1}] tiene un tipo no permitido.")
     return list(vector)
 
