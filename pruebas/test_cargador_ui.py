@@ -9,6 +9,8 @@ import copy
 import tkinter as tk
 import copy
 import unittest
+from pathlib import Path
+from PIL import ImageGrab
 
 from catalogo_ejercicios import obtener_ejercicio
 from interfaces.cargador_ejercicios import CargadorEjercicios
@@ -204,6 +206,64 @@ class TestCargaEnFormularioReal(unittest.TestCase):
         dialogo.destroy()
         self.root.update_idletasks()
 
+
+
+    def test_resultado_real_del_solver_se_vincula_al_razonamiento(self):
+        dialogo = CargadorEjercicios(self.app)
+        dialogo.numero.set("50")
+        self.root.update()
+        self.app.resolver_jordan()
+        texto = dialogo.texto_razonamiento.get("1.0", "end")
+        self.assertIn("RESULTADO DE EJECUCIÓN REAL", texto)
+        self.assertIn("Clasificación del solver: unica", texto)
+        self.assertIn("Comparación con referencia: COINCIDE", texto)
+
+        dialogo.numero.set("57")
+        self.root.update()
+        self.app.resolver_jordan()
+        texto = dialogo.texto_razonamiento.get("1.0", "end")
+        self.assertIn("Clasificación del solver: inconsistente", texto)
+        self.assertIn("Comparación con referencia: COINCIDE", texto)
+        dialogo.destroy()
+        self.root.update_idletasks()
+
+    def test_razonamiento_no_aparece_en_ejercicios_convencionales_y_no_pierde_datos(self):
+        dialogo = CargadorEjercicios(self.app)
+        dialogo.numero.set("50")
+        self.root.update()
+        datos_antes = [fila[:] for fila in self.app.ejercicio_cargado_payload["A"]]
+        texto_antes = dialogo.texto_razonamiento.get("1.0", "end")
+        dialogo._alternar_razonamiento()
+        self.assertFalse(dialogo._respuesta_visible)
+        self.assertEqual(self.app.ejercicio_cargado_payload["A"], datos_antes)
+        dialogo._alternar_razonamiento()
+        self.assertTrue(dialogo._respuesta_visible)
+        self.assertIn("Producción minera", dialogo.texto_razonamiento.get("1.0", "end"))
+        dialogo.numero.set("20")
+        dialogo.cargar()
+        self.assertFalse(dialogo.boton_razonamiento.winfo_manager())
+        self.assertFalse(dialogo.marco_razonamiento.winfo_manager())
+        dialogo.destroy()
+        self.root.update_idletasks()
+
+    def test_capturas_de_ventana_cargador_50_y_57(self):
+        carpeta = Path("artifacts")
+        carpeta.mkdir(exist_ok=True)
+        self.root.deiconify()
+        dialogo = CargadorEjercicios(self.app)
+        dialogo.geometry("+40+40")
+        dialogo.numero.set("50")
+        self.root.update()
+        dialogo.update()
+        ImageGrab.grab().save(carpeta / "cargador_respuesta_50.png")
+        dialogo.numero.set("57")
+        self.root.update()
+        dialogo.update()
+        ImageGrab.grab().save(carpeta / "cargador_respuesta_57.png")
+        self.assertGreater((carpeta / "cargador_respuesta_50.png").stat().st_size, 1000)
+        self.assertGreater((carpeta / "cargador_respuesta_57.png").stat().st_size, 1000)
+        dialogo.destroy()
+        self.root.withdraw()
 
 
 if __name__ == "__main__":
