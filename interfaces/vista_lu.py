@@ -13,7 +13,7 @@ from tkinter import messagebox, ttk
 from interfaces.componentes.tarjeta import Tarjeta
 from interfaces.dialogo_verificar_lu import DialogoVerificarLU
 from interfaces.ventana_matriz import crear_matriz_visual, crear_vector_visual
-from modulos.modulo_lu import factorizar_lu, resolver_con_lu, verificar_factorizacion
+from modulos.modulo_lu import factorizar_lu, resolver_con_lu, resolver_con_lu_dada, verificar_factorizacion
 from utilidades.fracciones import formatear_fraccion, leer_fraccion
 
 LOGOTIPO_ASCII = (
@@ -56,6 +56,8 @@ class VistaLU:
         self.entradas = []
         self.filas_generadas = 0
         self.columnas_generadas = 0
+        self.matriz_L_ejercicio = None
+        self.matriz_U_ejercicio = None
         self.marco = app.nueva_vista()
         self._construir()
 
@@ -121,6 +123,8 @@ class VistaLU:
             messagebox.showerror("Datos inválidos", "Use dimensiones entre 1 y 8.")
             return
         self.filas_generadas, self.columnas_generadas = filas, columnas
+        self.matriz_L_ejercicio = None
+        self.matriz_U_ejercicio = None
         for widget in self.marco_entradas.winfo_children():
             widget.destroy()
 
@@ -234,7 +238,12 @@ class VistaLU:
             return
         matriz_a, vector_b = datos
         try:
-            resolucion = resolver_con_lu(matriz_a, vector_b)
+            if self.matriz_L_ejercicio is not None and self.matriz_U_ejercicio is not None:
+                resolucion = resolver_con_lu_dada(
+                    matriz_a, self.matriz_L_ejercicio, self.matriz_U_ejercicio, vector_b
+                )
+            else:
+                resolucion = resolver_con_lu(matriz_a, vector_b)
         except ValueError as error:
             self._mostrar_error("No se puede resolver", str(error))
             return
