@@ -91,12 +91,14 @@ def resolver_iterativos(
     tolerancia=1e-6,
     max_iteraciones=100,
     metodo="jacobi",
+    tolerancia_porcentual=False,
 ):
     """
     Resuelve Ax=b mediante Jacobi o Gauss-Seidel.
 
-    Criterio de parada: max_i |x_i^(k+1)-x_i^k| <= tolerancia.
-    También registra el residuo infinito ||Ax-b||_infinito en cada paso.
+    Criterio predeterminado: cambio absoluto máximo. Si tolerancia_porcentual=True,
+    calcula el error relativo aproximado porcentual de cada variable y exige que
+    todos sean menores o iguales que la tolerancia. Siempre registra ||Ax-b||∞.
     """
     A, b, anterior = preparar_sistema(
         matriz, vector, aproximacion_inicial
@@ -161,17 +163,27 @@ def resolver_iterativos(
                 "El cálculo produjo valores no finitos. El método puede estar divergiendo."
             )
 
-        error = max(abs(nuevo[i] - anterior[i]) for i in range(n))
+        errores_componentes = []
+        for i in range(n):
+            cambio = abs(nuevo[i] - anterior[i])
+            if tolerancia_porcentual and nuevo[i] != 0:
+                errores_componentes.append(cambio / abs(nuevo[i]) * 100)
+            else:
+                # Cuando x_i^(k+1)=0, el error relativo no está definido.
+                errores_componentes.append(cambio)
+        error = max(errores_componentes)
         residuo = _residuo_infinito(A, b, nuevo)
         historial.append({
             "iteracion": k,
             "aproximacion": nuevo.copy(),
             "error": error,
+            "errores_por_variable": errores_componentes.copy(),
             "residuo": residuo,
         })
         anterior = nuevo
 
-        if error <= tolerancia:
+        if (all(e <= tolerancia for e in errores_componentes)
+                if tolerancia_porcentual else error <= tolerancia):
             convergio = True
             break
 
@@ -201,6 +213,7 @@ def resolver_iterativos(
         "convergio": convergio,
         "estado": estado,
         "tolerancia": tolerancia,
+        "tolerancia_porcentual": bool(tolerancia_porcentual),
         "error": error,
         "residuo": _residuo_infinito(A, b, anterior),
         "dominancia_diagonal": dominante,
