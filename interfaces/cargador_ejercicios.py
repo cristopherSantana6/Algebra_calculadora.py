@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 
 from catalogo_ejercicios import obtener_ejercicio
-from integracion.respuestas_problemas import obtener_respuesta, texto_respuesta, verificar_referencia
+from integracion.respuestas_problemas import (obtener_respuesta, texto_respuesta, verificar_referencia, payload_para_solver)
 
 
 class CargadorEjercicios(tk.Toplevel):
