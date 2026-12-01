@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import tkinter as tk
+import copy
 import unittest
 
 from catalogo_ejercicios import obtener_ejercicio
@@ -33,21 +34,26 @@ class TestCargaEnFormularioReal(unittest.TestCase):
         errores = []
         cargador = CargadorEjercicios
         for numero in range(1, 132):
-            registro = obtener_ejercicio(numero)
-            opciones = cargador._obtener_opciones_apartado(registro)
-            if opciones:
-                registro["_selected_part"] = opciones[0]
-            try:
-                resultado = self.app.preparar_ejercicio_catalogo(registro)
-                self.root.update_idletasks()
-                if not resultado.get("loaded"):
-                    raise AssertionError("el adaptador no confirmó la carga")
-                if self.app.ejercicio_cargado["id"] != numero:
-                    raise AssertionError("el formulario quedó asociado a otro ID")
-                if not self.app.ejercicio_cargado_payload:
-                    raise AssertionError("no se conservó el payload del ejercicio")
-            except Exception as error:  # se recopilan los 131 fallos en una sola ejecución
-                errores.append(f"{numero}: {type(error).__name__}: {error}")
+            registro_base = obtener_ejercicio(numero)
+            opciones = cargador._obtener_opciones_apartado(registro_base)
+            seleccionadas = opciones or [None]
+            for apartado in seleccionadas:
+                registro = copy.deepcopy(registro_base)
+                if apartado is not None:
+                    registro["_selected_part"] = apartado
+                try:
+                    resultado = self.app.preparar_ejercicio_catalogo(registro)
+                    self.root.update_idletasks()
+                    if not resultado.get("loaded"):
+                        raise AssertionError("el adaptador no confirmó la carga")
+                    if self.app.ejercicio_cargado["id"] != numero:
+                        raise AssertionError("el formulario quedó asociado a otro ID")
+                    if not self.app.ejercicio_cargado_payload:
+                        raise AssertionError("no se conservó el payload del ejercicio")
+                except Exception as error:
+                    errores.append(
+                        f"{numero} apartado {apartado!r}: {type(error).__name__}: {error}"
+                    )
         self.assertFalse(errores, "Errores al preparar formularios reales:\n" + "\n".join(errores))
 
     def test_ejercicios_de_matrices_lu_y_sistemas_cargan_valores_exactos(self):
@@ -129,6 +135,22 @@ class TestCargaEnFormularioReal(unittest.TestCase):
         despues = (vista.funcion.get(), vista.x0.get(), vista.tolerancia.get(),
                    vista.max_iteraciones.get(), self.app.vista_actual)
         self.assertEqual(despues, antes)
+
+
+    def test_dialogo_carga_118_en_el_formulario_newton_real(self):
+        dialogo = CargadorEjercicios(self.app)
+        dialogo.numero.set("118")
+        dialogo.cargar()
+        vista = self.app.metodos_numericos.newton_raphson
+        self.assertEqual(vista.funcion.get(), "x**3 - 2*x - 5")
+        self.assertEqual(vista.x0.get(), "2")
+        self.assertEqual(vista.tolerancia.get(), "0.01")
+        self.assertEqual(vista.max_iteraciones.get(), "100")
+        self.assertIsNone(vista.ultimo_resultado)
+        self.assertEqual(self.app.vista_actual, "metodos_numericos")
+        dialogo.destroy()
+        self.root.update_idletasks()
+        self.assertEqual(vista.funcion.get(), "x**3 - 2*x - 5")
 
     def test_titulo_superior_izquierdo_abre_y_cierra_el_cargador(self):
         etiqueta = self.app.etiqueta_acceso_cargador
