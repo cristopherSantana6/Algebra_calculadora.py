@@ -2325,14 +2325,14 @@
             2
           ],
           [
-            130,
+            140,
             3,
             18,
             5
           ]
         ],
         "source_table_required": true,
-        "notes": "La tabla nutricional fue cotejada visualmente en página 13; los valores por porción están en A y los objetivos en b.",
+        "notes": "La tabla nutricional fue cotejada visualmente en página 13: Quaker 100% Natural aporta 140 kcal, 3 g de proteína, 18 g de carbohidratos y 5 g de grasa por porción. El sistema completo es inconsistente.",
         "cereal_names": [
           "General Mills Cheerios",
           "Quaker 100% Natural Cereal"
@@ -2346,7 +2346,7 @@
         "A": [
           [
             110,
-            130
+            140
           ],
           [
             4,
@@ -2371,7 +2371,7 @@
           1.5,
           1
         ],
-        "solution_check": "110*1.5+130*1=295; 4*1.5+3*1=9; 20*1.5+18*1=48; 2*1.5+5*1=8"
+        "solution_check": "Las porciones x=1.5, y=1 satisfacen proteínas, carbohidratos y grasa, pero producen 305 kcal y no 295; no existe solución exacta para las cuatro ecuaciones."
       },
       "transcription_status": "transcribed_visual_confirmed",
       "notes": "Tabla nutricional cotejada visualmente con la página 13. El sistema 4x2 es consistente y las porciones exactas son 1.5 y 1.",
