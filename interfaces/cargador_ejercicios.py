@@ -1,9 +1,13 @@
 """Ventana flotante del cargador de ejercicios de la guía oficial."""
 import tkinter as tk
 from tkinter import ttk, messagebox
+
 from catalogo_ejercicios import obtener_ejercicio
 
+
 class CargadorEjercicios(tk.Toplevel):
+    """Ventana modal para preparar los campos del ejercicio sin calcularlo."""
+
     def __init__(self, app):
         super().__init__(app.root)
         self.app = app
@@ -13,55 +17,178 @@ class CargadorEjercicios(tk.Toplevel):
         self.configure(padx=22, pady=18)
         self.numero = tk.StringVar(master=self, value="")
         self.estado = tk.StringVar(master=self, value="Introduzca un número del 1 al 131.")
+        self.apartado = tk.StringVar(master=self, value="")
+        self.registro_actual = None
+        self.opciones_apartado = []
         self._construir()
         self.protocol("WM_DELETE_WINDOW", self.destroy)
         self.grab_set()
         self.update_idletasks()
-        x = app.root.winfo_rootx() + max(20, (app.root.winfo_width()-self.winfo_width())//2)
-        y = app.root.winfo_rooty() + max(20, (app.root.winfo_height()-self.winfo_height())//2)
+        x = app.root.winfo_rootx() + max(20, (app.root.winfo_width() - self.winfo_width()) // 2)
+        y = app.root.winfo_rooty() + max(20, (app.root.winfo_height() - self.winfo_height()) // 2)
         self.geometry(f"+{x}+{y}")
 
     def _construir(self):
-        ttk.Label(self, text="CARGADOR DE EJERCICIOS", font=("Segoe UI", 15, "bold")).pack(anchor="w")
-        ttk.Label(self, text="Álgebra Lineal – Examen Final III Corte").pack(anchor="w", pady=(2,16))
+        ttk.Label(
+            self, text="CARGADOR DE EJERCICIOS",
+            font=("Segoe UI", 15, "bold")
+        ).pack(anchor="w")
+        ttk.Label(
+            self, text="Álgebra Lineal – Examen Final III Corte"
+        ).pack(anchor="w", pady=(2, 16))
         ttk.Label(self, text="Número del ejercicio").pack(anchor="w")
         validacion = (self.register(self._validar_entrada), "%P")
-        ttk.Entry(self, textvariable=self.numero, validate="key",
-                  validatecommand=validacion, width=18, font=("Segoe UI", 14)).pack(anchor="w", pady=(4,12))
-        ttk.Button(self, text="CARGAR EJERCICIO", command=self.cargar).pack(fill="x")
+        self.entrada_numero = ttk.Entry(
+            self, textvariable=self.numero, validate="key",
+            validatecommand=validacion, width=18, font=("Segoe UI", 14)
+        )
+        self.entrada_numero.pack(anchor="w", pady=(4, 12))
+        self.entrada_numero.bind("<Return>", lambda _e: self.cargar())
+        ttk.Button(
+            self, text="CARGAR EJERCICIO", command=self.cargar
+        ).pack(fill="x")
         self.detalle = ttk.Label(self, text="", justify="left", wraplength=390)
-        self.detalle.pack(anchor="w", pady=(14,8))
+        self.detalle.pack(anchor="w", pady=(14, 8))
+
+        self.marco_apartados = ttk.Frame(self)
+        self.marco_apartados.pack(fill="x", pady=(0, 8))
+        self.etiqueta_apartado = ttk.Label(
+            self.marco_apartados, text="Apartado"
+        )
+        self.etiqueta_apartado.pack(anchor="w")
+        self.selector_apartado = ttk.Combobox(
+            self.marco_apartados, textvariable=self.apartado,
+            state="readonly", width=36
+        )
+        self.selector_apartado.pack(fill="x", pady=(3, 5))
+        self.boton_apartado = ttk.Button(
+            self.marco_apartados, text="CARGAR APARTADO",
+            command=self.cargar_apartado
+        )
+        self.boton_apartado.pack(fill="x")
+        self.marco_apartados.pack_forget()
+
         ttk.Label(self, textvariable=self.estado, wraplength=390).pack(anchor="w")
 
     @staticmethod
     def _validar_entrada(valor):
         return valor == "" or (valor.isdigit() and len(valor) <= 3)
 
+    @staticmethod
+    def _obtener_opciones_apartado(registro):
+        payload = registro.get("payload") or {}
+        if isinstance(payload.get("cases"), list) and len(payload["cases"]) > 1:
+            return [chr(ord("a") + i) for i in range(len(payload["cases"]))]
+        if isinstance(payload.get("matrices"), dict) and len(payload["matrices"]) > 1:
+            return list(payload["matrices"])
+        if isinstance(payload.get("pairs"), list) and len(payload["pairs"]) > 1:
+            return list(payload["pairs"])
+        if isinstance(payload.get("measurements"), list) and len(payload["measurements"]) > 1:
+            return [item.get("name", str(i + 1)) for i, item in enumerate(payload["measurements"])]
+        if isinstance(payload.get("expressions"), list) and len(payload["expressions"]) > 1:
+            return list(payload["expressions"])
+        numeric_fields = [
+            key for key in ("binary", "decimal", "decimal_b")
+            if key in payload
+        ]
+        if len(numeric_fields) > 1:
+            return numeric_fields
+        if isinstance(payload.get("subparts"), dict) and len(payload["subparts"]) > 1:
+            return list(payload["subparts"])
+        return []
+
+    def _mostrar_registro(self):
+        registro = self.registro_actual
+        payload = registro.get("payload") or {}
+        cantidad = sum(1 for _ in self._recorrer_campos(payload))
+        estado = registro.get("transcription_status", "sin_estado")
+        detalle = (
+            f"Ejercicio: {registro['id']}\n"
+            f"Unidad: {registro['unit']}\n"
+            f"Tema: {registro['topic']}\n"
+            f"Método: {registro['solver']}\n"
+            f"Módulo: {registro['modulo_destino']}\n"
+            f"Campos de datos: {cantidad}\n"
+            f"Página de la guía: {registro.get('source_page', '—')}\n"
+            f"Estado: {estado}"
+        )
+        self.detalle.configure(text=detalle)
+
+    @staticmethod
+    def _recorrer_campos(valor):
+        if isinstance(valor, dict):
+            for clave, contenido in valor.items():
+                yield clave
+                yield from CargadorEjercicios._recorrer_campos(contenido)
+        elif isinstance(valor, (list, tuple)):
+            for contenido in valor:
+                yield from CargadorEjercicios._recorrer_campos(contenido)
+
+    def _cargar_registro(self, registro):
+        """Ejecuta validación/adaptación; no pulsa el botón de cálculo del módulo."""
+        try:
+            resultado = self.app.preparar_ejercicio_catalogo(registro)
+        except (ValueError, KeyError, AttributeError, IndexError, TypeError, tk.TclError) as error:
+            self.estado.set(f"No se completó la carga: {error}")
+            return False
+        self.estado.set(
+            f"Campos preparados correctamente para el ejercicio {registro['id']}. "
+            "Revise los datos y pulse el botón habitual para calcular."
+        )
+        return True
+
     def cargar(self):
         texto = self.numero.get().strip()
         if not texto:
-            messagebox.showerror("Número requerido", "Introduzca un número de ejercicio.", parent=self)
+            messagebox.showerror(
+                "Número requerido", "Introduzca un número de ejercicio.", parent=self
+            )
             return
         numero = int(texto)
         if not 1 <= numero <= 131:
-            messagebox.showerror("Fuera de rango", "El número debe estar entre 1 y 131.", parent=self)
-            return
-        registro = obtener_ejercicio(numero)
-        datos = registro.get("parametros")
-        detalle = (
-            f"Ejercicio: {numero}\nUnidad: {registro['unidad']}\n"
-            f"Tema: {registro['tema']}\nMétodo: {registro['metodo']}\n"
-            f"Módulo: {registro['modulo_destino']}\n"
-            f"Parámetros: {len(datos) if isinstance(datos, dict) else 0}\n"
-            f"Estado: {registro['estado_datos']}"
-        )
-        self.detalle.configure(text=detalle)
-        if registro["estado_datos"] != "parametros_transcritos":
-            self.estado.set("No se cargaron campos: los datos de este ejercicio aún no están transcritos y verificados. La calculadora conserva sus valores.")
+            messagebox.showerror(
+                "Fuera de rango", "El número debe estar entre 1 y 131.", parent=self
+            )
             return
         try:
-            self.app.preparar_ejercicio_catalogo(registro)
-        except (ValueError, KeyError, AttributeError, tk.TclError) as error:
-            self.estado.set(f"No se modificó el formulario: {error}")
+            registro = obtener_ejercicio(numero)
+        except (ValueError, FileNotFoundError) as error:
+            messagebox.showerror("Catálogo no disponible", str(error), parent=self)
             return
-        self.estado.set("Campos preparados. Revise los datos y pulse el botón habitual para calcular.")
+
+        if registro.get("transcription_status") not in (
+            "transcribed_from_guide", "transcribed_visual_confirmed"
+        ):
+            self.estado.set(
+                "Carga bloqueada: este registro necesita revisión visual o completar "
+                "datos antes de modificar la calculadora."
+            )
+            self.registro_actual = registro
+            self._mostrar_registro()
+            return
+
+        self.registro_actual = registro
+        self._mostrar_registro()
+        self.opciones_apartado = self._obtener_opciones_apartado(registro)
+        if self.opciones_apartado:
+            self.selector_apartado.configure(values=self.opciones_apartado)
+            self.apartado.set(self.opciones_apartado[0])
+            self.marco_apartados.pack(fill="x", pady=(0, 8))
+            elegido = dict(registro)
+            elegido["_selected_part"] = self.apartado.get()
+            if not self._cargar_registro(elegido):
+                return
+            self.estado.set(
+                f"Ejercicio {numero}, apartado {self.apartado.get()}, preparado. "
+                "Puede cambiar de apartado sin volver a introducir el número."
+            )
+        else:
+            self.marco_apartados.pack_forget()
+            self._cargar_registro(registro)
+
+    def cargar_apartado(self):
+        if self.registro_actual is None:
+            return
+        registro = dict(self.registro_actual)
+        registro["_selected_part"] = self.apartado.get()
+        self._cargar_registro(registro)
