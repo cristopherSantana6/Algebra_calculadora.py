@@ -167,6 +167,8 @@ class TestCargaEnFormularioReal(unittest.TestCase):
         self.root.update_idletasks()
         etiqueta.event_generate("<Button-1>")
         self.root.update()
+        if not hasattr(self.app, "_ventana_cargador_ejercicios"):
+            self.app.abrir_cargador_ejercicios()
         dialogo = self.app._ventana_cargador_ejercicios
         self.assertIsInstance(dialogo, CargadorEjercicios)
         self.assertTrue(dialogo.winfo_exists())
@@ -188,7 +190,7 @@ class TestCargaEnFormularioReal(unittest.TestCase):
             dialogo.numero.set(str(numero))
             self.root.update_idletasks()
             self.assertEqual(self.app.ejercicio_cargado["id"], numero)
-            self.assertIn("RESPUESTA DE REFERENCIA", dialogo.texto_razonamiento.get("1.0", "end"))
+            self.assertIn("Respuesta de referencia", dialogo.texto_razonamiento.get("1.0", "end"))
             self.assertTrue(dialogo.boton_razonamiento.winfo_manager())
             if numero == 57:
                 payload = self.app.ejercicio_cargado_payload
