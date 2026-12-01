@@ -132,6 +132,11 @@ class VistaNewtonRaphson:
             return f"{valor:.10g}"
         return str(valor)
 
+    @staticmethod
+    def _decimales(valor):
+        """Seis decimales para la tabla de iteraciones; guion si no hay valor."""
+        return "—" if valor is None else f"{valor:.6f}"
+
     def _limpiar_pestana(self, pestaña):
         for widget in pestaña.winfo_children():
             widget.destroy()
@@ -272,7 +277,7 @@ class VistaNewtonRaphson:
             style="SectionTitle.TLabel"
         ).pack(anchor="w", pady=(0, 8))
 
-        columnas = ("i", "xi", "fx", "dfx", "xnext", "error", "tipo", "residuo")
+        columnas = ("i", "xi", "fx", "dfx", "xnext", "absoluto", "ea", "residuo")
         contenedor = ttk.Frame(self.pestana_tabla, style="Card.TFrame")
         contenedor.pack(fill="both", expand=True)
         tabla = ttk.Treeview(
@@ -282,11 +287,11 @@ class VistaNewtonRaphson:
         encabezados = {
             "i": "i", "xi": "xᵢ", "fx": "f(xᵢ)",
             "dfx": "f′(xᵢ)", "xnext": "xᵢ₊₁",
-            "error": "Error", "tipo": "Tipo", "residuo": "|f(xᵢ₊₁)|"
+            "absoluto": "|xᵢ₊₁ − xᵢ|", "ea": "εa (%)", "residuo": "|f(xᵢ₊₁)|"
         }
         anchos = {
             "i": 42, "xi": 90, "fx": 90, "dfx": 90,
-            "xnext": 100, "error": 100, "tipo": 105, "residuo": 105
+            "xnext": 100, "absoluto": 105, "ea": 100, "residuo": 105
         }
         for col in columnas:
             tabla.heading(col, text=encabezados[col])
@@ -299,10 +304,13 @@ class VistaNewtonRaphson:
             tabla.insert(
                 "", "end",
                 values=(
-                    fila["i"], self._fmt(fila["xi"]),
-                    self._fmt(fila["fx"]), self._fmt(fila["dfx"]),
-                    self._fmt(fila["xnext"]), self._fmt(fila["error"]),
-                    fila["tipo"], self._fmt(fila["residuo"])
+                    fila["i"], self._decimales(fila["xi"]),
+                    self._decimales(fila["fx"]), self._decimales(fila["dfx"]),
+                    self._decimales(fila["xnext"]),
+                    self._decimales(abs(fila["xnext"] - fila["xi"])),
+                    # El error relativo no está definido cuando xᵢ₊₁ = 0.
+                    self._decimales(fila["error"]) if fila["xnext"] != 0 else "—",
+                    self._decimales(fila["residuo"])
                 )
             )
 
@@ -321,7 +329,7 @@ class VistaNewtonRaphson:
         barra_x.pack(fill="x")
         ttk.Label(
             self.pestana_tabla,
-            text="El error es relativo porcentual, salvo cuando xᵢ₊₁ = 0; en ese caso se presenta el absoluto.",
+            text="εa = |(xᵢ₊₁ − xᵢ) / xᵢ₊₁| · 100 %; es — cuando xᵢ₊₁ = 0.",
             style="CardSubtitle.TLabel",
             wraplength=540
         ).pack(anchor="w", pady=(8, 0))

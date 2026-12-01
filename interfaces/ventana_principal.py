@@ -1188,9 +1188,9 @@ class CalculadoraAlgebraLineal:
 
         ttk.Label(self.marco_vectores, text="Vectores generadores", style="SectionTitle.TLabel").grid(row=0, column=0, columnspan=n+1, sticky="w", pady=(0, 8))
         for j in range(n):
-            ttk.Label(self.marco_vectores, text=self.subindice("v", j+1) if j < k else "", style="CardSubtitle.TLabel").grid(row=1, column=j+1, padx=4)
+            ttk.Label(self.marco_vectores, text=f"Comp. {j+1}", style="CardSubtitle.TLabel").grid(row=1, column=j+1, padx=4)
 
-        # Cada columna representa un vector v_j y cada fila una componente.
+        # Cada fila representa un vector v_j y cada columna una componente.
         for j in range(k):
             ttk.Label(self.marco_vectores, text=self.subindice("v", j+1), style="CardSubtitle.TLabel").grid(row=j+2, column=0, sticky="w")
             fila = []

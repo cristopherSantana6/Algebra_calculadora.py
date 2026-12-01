@@ -11,7 +11,8 @@ def validar_numero(numero, base):
     Acepta enteros positivos y negativos.
     Rechaza los dígitos que no correspondan a la base.
     """
-    numero = str(numero).strip()
+    # Se ignoran los espacios usados como separador de millares: 57 203.
+    numero = "".join(str(numero).split())
 
     if not numero:
         raise ValueError("Debe ingresar un número.")
