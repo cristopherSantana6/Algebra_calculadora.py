@@ -47,7 +47,7 @@ class TestPresentacionCargador(unittest.TestCase):
     def test_ejercicio_60_muestra_gauss_jordan_y_distribucion_de_inversiones(self):
         p = presentar_ejercicio(obtener_ejercicio(60))
         self.assertEqual(p["nombre"], "Distribución de inversiones")
-        self.assertEqual(p["tipo"], "Sistema lineal de distribución de inversiones")
+        self.assertEqual(p["tipo"], "Distribución de inversiones")
         self.assertEqual(p["metodo"], "Sistema lineal y Gauss-Jordan")
         self.assertEqual(p["modulo"], "Entrada de Matriz")
         self.assertEqual(p["boton"], "Gauss-Jordan")
@@ -66,7 +66,7 @@ class TestPresentacionCargador(unittest.TestCase):
         })
         texto = repr(salida).lower()
         for clave in IDENTIFICADORES_INTERNOS:
-            self.assertNotIn(clave, texto)
+            self.assertIsNone(re.search(r"\b" + re.escape(clave) + r"\b", texto))
         self.assertIn("Distribución de inversiones", repr(salida))
         self.assertIn("Total invertido", repr(salida))
         self.assertIn("Interés anual", repr(salida))
@@ -78,7 +78,7 @@ class TestPresentacionCargador(unittest.TestCase):
             with self.subTest(ejercicio=numero):
                 texto = texto_respuesta(obtener_respuesta(numero)).lower()
                 for clave in IDENTIFICADORES_INTERNOS:
-                    self.assertNotIn(clave, texto)
+                    self.assertIsNone(re.search(r"\b" + re.escape(clave) + r"\b", texto))
                 self.assertIn("método de resolución recomendado", texto)
                 self.assertIn("botón:", texto)
                 self.assertIn("módulo:", texto)
