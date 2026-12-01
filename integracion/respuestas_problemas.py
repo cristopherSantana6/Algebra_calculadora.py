@@ -142,3 +142,52 @@ def texto_respuesta(item):
         item.get("verification", ""),
     ]
     return "\n".join(str(x) for x in parts if x is not None)
+
+
+def payload_para_solver(item, registro):
+    """Proyecta los datos del catálogo de respuestas al contrato del adaptador real."""
+    from copy import deepcopy
+    out = deepcopy(registro)
+    n = item["id"]
+    known = item.get("known", {})
+    if n == 50:
+        out["payload"] = {"A": [[30, 40], [600, 380]], "b": [240, 2824],
+                          "variables": ["x1", "x2"]}
+    elif n == 56:
+        out["payload"] = {
+            "A": [[-1, 1, 0, 0, 0, 0],
+                  [1, 0, -1, 0, 0, 0],
+                  [0, -1, 1, -1, 1, 0],
+                  [0, 0, 0, 0, -1, 1],
+                  [0, 0, 0, 1, 0, -1]],
+            "b": [50, -40, 0, -60, 50],
+            "variables": ["x1", "x2", "x3", "x4", "x5", "x6"],
+            "flow_directions_verified": True,
+        }
+    elif n == 57:
+        out["payload"] = {
+            "A": [[110, 140], [4, 3], [20, 18], [2, 5]],
+            "b": [295, 9, 48, 8],
+            "variables": ["x", "y"],
+        }
+    elif n == 58:
+        sectors = ["combustibles_y_energia", "manufactura", "servicios"]
+        matrix = known["A_by_seller_rows_buyer_columns"]
+        out["payload"] = {
+            "sectors": sectors,
+            "sales_percent_by_seller": {
+                sector: {buyer: matrix[i][j] * 100 for j, buyer in enumerate(sectors)}
+                for i, sector in enumerate(sectors)
+            },
+            "known_price": {"servicios": 100},
+        }
+    elif n == 59:
+        out["payload"] = {"A": known["A"], "b": known["b"],
+                          "variables": ["sillas", "mesas", "escritorios"]}
+    elif n == 60:
+        out["payload"] = {
+            "A": [[1, 1, 1], [0.04, 0.06, 0.08], [-2, 0, 1]],
+            "b": [12000, 780, 0],
+            "variables": ["x1", "x2", "x3"],
+        }
+    return out
