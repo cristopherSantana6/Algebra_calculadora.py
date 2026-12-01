@@ -4,6 +4,7 @@ from tkinter import ttk, messagebox
 
 from catalogo_ejercicios import obtener_ejercicio
 from integracion.respuestas_problemas import (obtener_respuesta, texto_respuesta, verificar_referencia, payload_para_solver)
+from integracion.presentacion_cargador import presentar_ejercicio
 
 
 class CargadorEjercicios(tk.Toplevel):
@@ -53,7 +54,12 @@ class CargadorEjercicios(tk.Toplevel):
             self, text="CARGAR EJERCICIO", command=self.cargar
         ).pack(fill="x")
         self.detalle = ttk.Label(self, text="", justify="left", wraplength=390)
-        self.detalle.pack(anchor="w", pady=(14, 8))
+        self.detalle.pack(anchor="w", pady=(14, 5))
+        self.detalle_metodo = ttk.Label(
+            self, text="", justify="left", wraplength=390,
+            font=("Segoe UI", 9, "bold")
+        )
+        self.detalle_metodo.pack(anchor="w", pady=(0, 8))
 
         self.marco_apartados = ttk.Frame(self)
         self.marco_apartados.pack(fill="x", pady=(0, 8))
@@ -226,21 +232,30 @@ class CargadorEjercicios(tk.Toplevel):
         return []
 
     def _mostrar_registro(self):
+        """Muestra metadatos localizados y la acción real que debe ejecutar el estudiante."""
         registro = self.registro_actual
         payload = registro.get("payload") or {}
         cantidad = sum(1 for _ in self._recorrer_campos(payload))
-        estado = registro.get("transcription_status", "sin_estado")
+        presentacion = presentar_ejercicio(registro)
         detalle = (
-            f"Ejercicio: {registro['id']}\n"
-            f"Unidad: {registro['unit']}\n"
-            f"Tema: {registro['topic']}\n"
-            f"Método: {registro['solver']}\n"
-            f"Módulo: {registro.get('modulo_destino_label', registro['modulo_destino'])}\n"
-            f"Campos de datos: {cantidad}\n"
-            f"Página de la guía: {registro.get('source_page', '—')}\n"
-            f"Estado: {estado}"
+            f"Ejercicio: {presentacion['id']} · {presentacion['unidad']}\n"
+            f"Tema: {presentacion['nombre']}\n"
+            f"Tipo: {presentacion['tipo']}\n"
+            f"Módulo: {presentacion['modulo']}\n"
+            f"Datos cargados: {cantidad} · Estado: {presentacion['estado_datos']}"
         )
         self.detalle.configure(text=detalle)
+        alternativas = (
+            "\nAlternativas disponibles: " + ", ".join(presentacion["alternativas"])
+            if presentacion["alternativas"] else ""
+        )
+        metodo = (
+            "MÉTODO DE RESOLUCIÓN RECOMENDADO\n"
+            f"{presentacion['metodo']}\n"
+            f"Botón: «{presentacion['boton']}»\n"
+            f"{presentacion['instruccion']}{alternativas}"
+        )
+        self.detalle_metodo.configure(text=metodo)
 
     @staticmethod
     def _recorrer_campos(valor):
