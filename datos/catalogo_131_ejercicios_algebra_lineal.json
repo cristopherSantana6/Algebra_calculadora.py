@@ -466,7 +466,7 @@
           ]
         }
       },
-      "notes": "La matriz c se transcribe según el diagrama de la página 5; validar visualmente antes de usar.",
+      "notes": "Las matrices a-e (12) y a-c (13) fueron cotejadas visualmente con la página 5 del PDF original.",
       "transcription_status": "transcribed_visual_confirmed",
       "visual_review": {
         "source_pdf_page": 5,
@@ -556,7 +556,8 @@
         "source_pdf_page": 5,
         "verified": true,
         "verification_note": "Matrices cotejadas visualmente con la página 5 del PDF original a 300 dpi."
-      }
+      },
+      "notes": "Las matrices a-e (12) y a-c (13) fueron cotejadas visualmente con la página 5 del PDF original."
     },
     {
       "id": 14,
@@ -2207,7 +2208,7 @@
           "E"
         ],
         "solver_instruction": "Construir una ecuación de conservación de flujo por nodo usando las flechas del diagrama de la página 13. No asumir sentidos distintos a los dibujados.",
-        "notes": "Los sentidos de cada x_i deben transcribirse del diagrama original; el PDF visual es necesario para asignar signos con certeza.",
+        "notes": "Las direcciones de x1..x6 y las ecuaciones nodales A, E, B, C y D fueron cotejadas visualmente con la página 13.",
         "A": [
           [
             -1,
@@ -2331,7 +2332,7 @@
           ]
         ],
         "source_table_required": true,
-        "notes": "La tabla nutricional aparece como imagen. No inventar los ocho valores: leerlos de la tabla de la página 13 en el PDF original antes de resolver.",
+        "notes": "La tabla nutricional fue cotejada visualmente en página 13; los valores por porción están en A y los objetivos en b.",
         "cereal_names": [
           "General Mills Cheerios",
           "Quaker 100% Natural Cereal"
@@ -2651,7 +2652,8 @@
             }
           },
           "right": "C"
-        }
+        },
+        "notes": "La operación (A - (5/3)B) @ C y sus paréntesis fueron cotejados visualmente con la página 15."
       },
       "notes": "La composición exacta de paréntesis y escalares debe respetar la notación visual de la página 15. El árbol de operaciones no se debe inferir; verificar expresión exacta en página 15.",
       "transcription_status": "transcribed_visual_confirmed",
@@ -2722,7 +2724,8 @@
               "matrix": "C"
             }
           }
-        }
+        },
+        "notes": "La operación A @ (B - (1/2)C) y sus paréntesis fueron cotejados visualmente con la página 15."
       },
       "notes": "Transcribir exactamente paréntesis y escalar desde la página 15 antes de ejecutar. El árbol de operaciones no se debe inferir; verificar expresión exacta en página 15.",
       "transcription_status": "transcribed_visual_confirmed",
