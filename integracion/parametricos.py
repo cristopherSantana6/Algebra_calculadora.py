@@ -23,7 +23,7 @@ def resolver_parametro_generado(vectores, objetivo):
     for relacion in A.T.nullspace():
         ecuacion = sp.simplify((relacion.T * b)[0])
         if ecuacion != 0:
-            condiciones.append(equacion)
+            condiciones.append(ecuacion)
     if not condiciones:
         raise ValueError("No se obtuvo una condición simbólica para el parámetro.")
     soluciones = sp.solve(condiciones, h)
