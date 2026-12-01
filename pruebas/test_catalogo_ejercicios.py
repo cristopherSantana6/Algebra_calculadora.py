@@ -27,17 +27,18 @@ class TestCatalogoEjercicios(unittest.TestCase):
             with self.subTest(ejercicio=numero):
                 registro = obtener_ejercicio(numero)
                 self.assertEqual(registro["unidad"], unidad)
-                self.assertEqual(registro["modulo_destino"], modulo)
+                self.assertEqual(registro["metodo"], modulo)
 
     def test_parametros_de_newton_118(self):
         datos = obtener_ejercicio(118)["parametros"]
-        self.assertEqual(datos["funcion"], "x**3 - 2*x - 5")
-        self.assertEqual(datos["x0"], 2.0)
-        self.assertEqual(datos["tolerancia"], 0.01)
+        self.assertEqual(datos["function"], "x**3 - 2*x - 5")
+        self.assertEqual(datos["initial_guess"], 2)
+        self.assertEqual(datos["tolerance_percent"], 0.01)
 
     def test_parametros_de_biseccion_109(self):
         datos = obtener_ejercicio(109)["parametros"]
-        self.assertEqual(datos["funcion"], "x**3 - 2*x - 5")
+        self.assertEqual(datos["function"], "x**3 - 2*x - 5")
+        self.assertEqual(datos["tolerance_percent"], 0.01)
         self.assertEqual((datos["a"], datos["b"]), (2, 3))
 
     def test_rechaza_numeros_fuera_de_rango(self):
