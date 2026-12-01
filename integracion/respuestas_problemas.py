@@ -142,7 +142,15 @@ def verificar_referencia(numero):
 
 
 def _datos_legibles(valor):
-    return json.dumps(traducir_datos_es(valor), ensure_ascii=False, indent=2)
+    """Traduce los campos y presenta moneda/porcentajes con formato académico."""
+    salida = traducir_datos_es(valor)
+    if isinstance(valor, dict) and "total_invested" in valor:
+        salida["Total invertido"] = f"${float(valor['total_invested']):,.0f}"
+        salida["Interés anual"] = f"${float(valor['annual_interest']):,.0f}"
+        salida["Tasas de interés"] = [
+            f"{float(tasa) * 100:g}%" for tasa in valor.get("rates", [])
+        ]
+    return json.dumps(salida, ensure_ascii=False, indent=2)
 
 
 def texto_respuesta(item):
