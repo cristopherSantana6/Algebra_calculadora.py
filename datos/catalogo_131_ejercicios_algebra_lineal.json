@@ -467,7 +467,12 @@
         }
       },
       "notes": "La matriz c se transcribe según el diagrama de la página 5; validar visualmente antes de usar.",
-      "transcription_status": "transcribed_visual_review_recommended"
+      "transcription_status": "transcribed_visual_confirmed",
+      "visual_review": {
+        "source_pdf_page": 5,
+        "verified": true,
+        "verification_note": "Matrices cotejadas visualmente con la página 5 del PDF original a 300 dpi."
+      }
     },
     {
       "id": 13,
@@ -546,7 +551,12 @@
           ]
         }
       },
-      "transcription_status": "transcribed_visual_review_recommended"
+      "transcription_status": "transcribed_visual_confirmed",
+      "visual_review": {
+        "source_pdf_page": 5,
+        "verified": true,
+        "verification_note": "Matrices cotejadas visualmente con la página 5 del PDF original a 300 dpi."
+      }
     },
     {
       "id": 14,
@@ -997,7 +1007,8 @@
       "topic": "Variables básicas/libres y solución paramétrica",
       "source_page": 7,
       "statement": "Reducir la matriz aumentada a RREF; identificar variables básicas/libres, columnas pivote, consistencia y solución general.",
-      "solver": "gauss_jordan_parametric",      "payload": {
+      "solver": "gauss_jordan_parametric",
+      "payload": {
         "augmented_matrix": [
           [
             1,
@@ -1996,7 +2007,8 @@
       "solver": "chemical_balance",
       "payload": {
         "species": [
-          "H3O+",          "CaCO3",
+          "H3O+",
+          "CaCO3",
           "H2O",
           "Ca2+",
           "CO2"
@@ -2195,10 +2207,90 @@
           "E"
         ],
         "solver_instruction": "Construir una ecuación de conservación de flujo por nodo usando las flechas del diagrama de la página 13. No asumir sentidos distintos a los dibujados.",
-        "notes": "Los sentidos de cada x_i deben transcribirse del diagrama original; el PDF visual es necesario para asignar signos con certeza."
+        "notes": "Los sentidos de cada x_i deben transcribirse del diagrama original; el PDF visual es necesario para asignar signos con certeza.",
+        "A": [
+          [
+            -1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            -1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            1,
+            -1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            -1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            -1
+          ]
+        ],
+        "b": [
+          50,
+          -40,
+          0,
+          -60,
+          50
+        ],
+        "variables": [
+          "x1",
+          "x2",
+          "x3",
+          "x4",
+          "x5",
+          "x6"
+        ],
+        "node_equations": {
+          "A": "30 + x2 = 80 + x1",
+          "E": "60 + x1 = 20 + x3",
+          "B": "x3 + x5 = x2 + x4",
+          "C": "100 + x6 = 40 + x5",
+          "D": "40 + x4 = 90 + x6"
+        },
+        "minimum_nonnegative_flows": {
+          "x2": 50,
+          "x3": 40,
+          "x4": 50,
+          "x5": 60,
+          "attained_at": {
+            "x1": 0,
+            "x6": 0
+          }
+        },
+        "flow_directions_verified": true
       },
-      "transcription_status": "requires_visual_numeric_completion",
-      "notes": " No resolver con signos automáticos hasta convertir las flechas internas del diagrama en ecuaciones nodales."
+      "transcription_status": "transcribed_visual_confirmed",
+      "notes": "Diagrama visual verificado. Las ecuaciones corresponden a conservación de flujo en A, E, B, C y D, respetando las flechas.",
+      "visual_review": {
+        "source_pdf_page": 13,
+        "verified": true,
+        "verification_note": "Flechas y sentidos internos x1..x6 cotejados con la figura original a 300 dpi."
+      }
     },
     {
       "id": 57,
@@ -2225,14 +2317,68 @@
           "porcion_cereal_2"
         ],
         "matrix_columns": [
-          "valores_por_porcion_cereal_1",
-          "valores_por_porcion_cereal_2"
+          [
+            110,
+            4,
+            20,
+            2
+          ],
+          [
+            130,
+            3,
+            18,
+            5
+          ]
         ],
         "source_table_required": true,
-        "notes": "La tabla nutricional aparece como imagen. No inventar los ocho valores: leerlos de la tabla de la página 13 en el PDF original antes de resolver."
+        "notes": "La tabla nutricional aparece como imagen. No inventar los ocho valores: leerlos de la tabla de la página 13 en el PDF original antes de resolver.",
+        "cereal_names": [
+          "General Mills Cheerios",
+          "Quaker 100% Natural Cereal"
+        ],
+        "nutrients": [
+          "calorias_kcal",
+          "proteinas_g",
+          "carbohidratos_g",
+          "grasa_g"
+        ],
+        "A": [
+          [
+            110,
+            130
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            20,
+            18
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        "b": [
+          295,
+          9,
+          48,
+          8
+        ],
+        "exact_portions": [
+          1.5,
+          1
+        ],
+        "solution_check": "110*1.5+130*1=295; 4*1.5+3*1=9; 20*1.5+18*1=48; 2*1.5+5*1=8"
       },
-      "transcription_status": "requires_visual_numeric_completion",
-      "notes": " La tabla escaneada debe ampliarse para extraer los valores por porción de ambos cereales."
+      "transcription_status": "transcribed_visual_confirmed",
+      "notes": "Tabla nutricional cotejada visualmente con la página 13. El sistema 4x2 es consistente y las porciones exactas son 1.5 y 1.",
+      "visual_review": {
+        "source_pdf_page": 13,
+        "verified": true,
+        "verification_note": "Tabla nutricional ampliada y transcrita: Cheerios 110 kcal, 4 g proteína, 20 g carbohidratos, 2 g grasa; Quaker 130 kcal, 3 g proteína, 18 g carbohidratos, 5 g grasa."
+      }
     },
     {
       "id": 58,
@@ -2452,7 +2598,7 @@
       "statement": "Resolver la operación matricial indicada en la página 15.",
       "solver": "matrix_expression",
       "payload": {
-        "expression": "(A - (5/3)B)",
+        "expression": "(A - (5/3)*B) @ C",
         "A": [
           [
             3,
@@ -2480,10 +2626,40 @@
             0,
             6
           ]
-        ]
+        ],
+        "C": [
+          [
+            -3,
+            -1,
+            -5
+          ],
+          [
+            -2,
+            0,
+            1
+          ]
+        ],
+        "expression_tree": {
+          "op": "matmul",
+          "left": {
+            "op": "sub",
+            "left": "A",
+            "right": {
+              "op": "scale",
+              "scalar": "5/3",
+              "matrix": "B"
+            }
+          },
+          "right": "C"
+        }
       },
       "notes": "La composición exacta de paréntesis y escalares debe respetar la notación visual de la página 15. El árbol de operaciones no se debe inferir; verificar expresión exacta en página 15.",
-      "transcription_status": "requires_exact_expression_visual_confirmation"
+      "transcription_status": "transcribed_visual_confirmed",
+      "visual_review": {
+        "source_pdf_page": 15,
+        "verified": true,
+        "verification_note": "La disposición visual muestra (A - 5/3 B) seguida por multiplicación matricial por C."
+      }
     },
     {
       "id": 65,
@@ -2533,10 +2709,28 @@
             -6
           ]
         ],
-        "expression": "A*(...)"
+        "expression": "A @ (B - (1/2)*C)",
+        "expression_tree": {
+          "op": "matmul",
+          "left": "A",
+          "right": {
+            "op": "sub",
+            "left": "B",
+            "right": {
+              "op": "scale",
+              "scalar": "1/2",
+              "matrix": "C"
+            }
+          }
+        }
       },
       "notes": "Transcribir exactamente paréntesis y escalar desde la página 15 antes de ejecutar. El árbol de operaciones no se debe inferir; verificar expresión exacta en página 15.",
-      "transcription_status": "requires_exact_expression_visual_confirmation"
+      "transcription_status": "transcribed_visual_confirmed",
+      "visual_review": {
+        "source_pdf_page": 15,
+        "verified": true,
+        "verification_note": "La disposición visual muestra A multiplicando el paréntesis (B - 1/2 C)."
+      }
     },
     {
       "id": 66,
@@ -2995,7 +3189,8 @@
             2,
             3,
             4
-          ],          [
+          ],
+          [
             2,
             3,
             4
@@ -3994,7 +4189,8 @@
       "solver": "true_error",
       "payload": {
         "measurements": [
-          {            "name": "puente",
+          {
+            "name": "puente",
             "measured": 9999,
             "true": 10000,
             "unit": "cm"
@@ -4201,7 +4397,7 @@
       "solver": "newton_raphson",
       "payload": {
         "function": "x**3 - 2*x - 5",
-        "initial_guess": 2.0,
+        "initial_guess": 2,
         "tolerance_percent": 0.01,
         "max_iterations": null,
         "fixed_iterations": null,
@@ -4608,14 +4804,15 @@
   "completion_policy": {
     "must_load_all_ids": true,
     "do_not_mark_exercise_implemented_if_payload_incomplete": true,
-    "special_review_ids": [
+    "special_review_ids": [],
+    "note": "Los 131 numerales están registrados. Los IDs de special_review_ids requieren inspección visual final del PDF antes de activar la carga automática definitiva.",
+    "visual_review_completed": [
       12,
       13,
       56,
       57,
       64,
       65
-    ],
-    "note": "Los 131 numerales están registrados. Los IDs de special_review_ids requieren inspección visual final del PDF antes de activar la carga automática definitiva."
+    ]
   }
 }
