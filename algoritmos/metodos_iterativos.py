@@ -168,9 +168,12 @@ def resolver_iterativos(
             cambio = abs(nuevo[i] - anterior[i])
             if tolerancia_porcentual and nuevo[i] != 0:
                 errores_componentes.append(cambio / abs(nuevo[i]) * 100)
-            else:
-                # Cuando x_i^(k+1)=0, el error relativo no está definido.
+            elif not tolerancia_porcentual:
                 errores_componentes.append(cambio)
+            else:
+                # Si la nueva aproximación es cero y hubo cambio, el error relativo
+                # porcentual no está definido; no se permite tratarlo como absoluto.
+                errores_componentes.append(0.0 if cambio == 0 else math.inf)
         error = max(errores_componentes)
         residuo = _residuo_infinito(A, b, nuevo)
         historial.append({
