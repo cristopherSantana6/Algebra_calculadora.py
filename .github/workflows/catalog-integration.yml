@@ -25,7 +25,7 @@ jobs:
           pip install -r requirements.txt
           pip install pillow
       - name: Validate catalog and mathematical reference checks
-        run: python -m unittest pruebas.test_integracion_catalogo_json pruebas.test_respuestas_problemas_50_60 -v
+        run: python -m unittest pruebas.test_integracion_catalogo_json pruebas.test_respuestas_problemas_50_60 pruebas.test_presentacion_cargador -v
       - name: Validate real Tkinter loader, solver comparison and screenshots
         run: xvfb-run -a python -m unittest pruebas.test_cargador_ui -v
       - name: Upload loader screenshots
