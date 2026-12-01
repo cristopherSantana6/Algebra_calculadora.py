@@ -54,6 +54,14 @@ class TestPresentacionCargador(unittest.TestCase):
         self.assertIn("Gauss-Jordan", p["instruccion"])
         self.assertTrue(p["por_que"])
 
+    def test_razonamiento_60_formatea_moneda_y_porcentajes(self):
+        texto = texto_respuesta(obtener_respuesta(60))
+        self.assertIn("$12,000", texto)
+        self.assertIn("$780", texto)
+        self.assertIn("4%", texto)
+        self.assertIn("6%", texto)
+        self.assertIn("8%", texto)
+
     def test_traduce_campos_del_json_de_inversiones(self):
         salida = traducir_datos_es({
             "type": "investment_allocation",
