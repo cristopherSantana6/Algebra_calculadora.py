@@ -727,7 +727,13 @@ class CalculadoraAlgebraLineal:
         self.sidebar.pack_propagate(False)
 
         ttk.Label(self.sidebar, text="ESTUDIO", style="Sidebar.TLabel", font=("Segoe UI", 9, "bold" )).pack(anchor="w", pady=(0, 2))
-        ttk.Label(self.sidebar, text="Álgebra Lineal", style="SidebarTitle.TLabel").pack(anchor="w", pady=(0, 12))
+        self.etiqueta_acceso_cargador = ttk.Label(
+            self.sidebar, text="Álgebra Lineal", style="SidebarTitle.TLabel"
+        )
+        self.etiqueta_acceso_cargador.pack(anchor="w", pady=(0, 12))
+        self.etiqueta_acceso_cargador.bind(
+            "<Button-1>", lambda _evento: self.abrir_cargador_ejercicios()
+        )
 
         self.boton_ampliar_sidebar = ttk.Button(
             self.sidebar, text="»  Ampliar menú", style="Sidebar.TButton",
@@ -3409,6 +3415,57 @@ class CalculadoraAlgebraLineal:
                 },
             ],
         }, ir_a_resultados=False)
+
+    def abrir_cargador_ejercicios(self):
+        """Abre el cargador desde el título de la barra lateral."""
+        ventana = getattr(self, "_ventana_cargador_ejercicios", None)
+        if ventana is not None and ventana.winfo_exists():
+            ventana.deiconify()
+            ventana.lift()
+            ventana.focus_force()
+            return
+        from interfaces.cargador_ejercicios import CargadorEjercicios
+        self._ventana_cargador_ejercicios = CargadorEjercicios(self)
+
+    def preparar_ejercicio_catalogo(self, registro):
+        """Prepara variables de formularios existentes sin ejecutar cálculos."""
+        datos = registro.get("parametros") or {}
+        modulo = registro.get("modulo_destino")
+        numero = registro.get("id")
+
+        if modulo == "newton":
+            vista = self.metodos_numericos.newton_raphson
+            vista.funcion.set(str(datos["funcion"]))
+            vista.x0.set(str(datos["x0"]))
+            vista.tolerancia.set(str(datos["tolerancia"]))
+            vista.max_iteraciones.set(str(datos["max_iteraciones"]))
+            self.metodos_numericos.cambiar_modulo("newton")
+            self.mostrar_vista("metodos_numericos")
+            return
+
+        if modulo == "biseccion":
+            vista = self.metodos_numericos
+            vista.funcion.set(str(datos["funcion"]))
+            vista.limite_a.set(str(datos["a"]))
+            vista.limite_b.set(str(datos["b"]))
+            vista.tolerancia.set(str(float(datos["tolerancia"]) / 100))
+            vista.iteraciones.set(str(datos["max_iteraciones"]))
+            vista.cambiar_modulo("biseccion")
+            self.mostrar_vista("metodos_numericos")
+            return
+
+        if modulo == "iterativos":
+            raise ValueError(
+                f"El ejercicio {numero} está transcrito, pero el solucionador "
+                "actual compara cambio absoluto y la guía exige error relativo "
+                "porcentual de cada variable. No se modificaron sus campos."
+            )
+
+        raise ValueError(
+            f"El ejercicio {numero} tiene parámetros catalogados, pero aún "
+            "no existe un adaptador seguro para el formulario del módulo "
+            f"'{modulo}'. No se modificaron los campos."
+        )
 
     def mostrar_vista(self, nombre):
         vistas = {
