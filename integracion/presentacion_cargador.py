@@ -87,10 +87,10 @@ METODOS_SOLVER = {
                      "Las restricciones de recursos forman un sistema de ecuaciones con una incógnita por producto; Gauss-Jordan determina las cantidades."),
     "investment_linear_system": ("Sistema lineal y Gauss-Jordan", "Gauss-Jordan", "Entrada de Matriz", "debajo de la matriz aumentada",
                      "El capital total, el interés anual y la restricción entre tasas forman tres ecuaciones lineales para las tres inversiones."),
-    "linear_combination": ("Sistema de coeficientes de una combinación lineal", "Evaluar combinación lineal", "Operaciones de Vectores", "en el panel derecho",
-                     "Los vectores generadores se colocan como columnas y se comprueba si sus coeficientes producen el vector objetivo."),
-    "parameter_linear_combination": ("Combinación lineal con parámetro", "Evaluar combinación lineal", "Operaciones de Vectores", "en el panel derecho",
-                     "La pertenencia al espacio generado se convierte en un sistema para los coeficientes; el parámetro permite estudiar cuándo es consistente."),
+    "linear_combination": ("Sistema de coeficientes de una combinación lineal por Gauss-Jordan", "Gauss-Jordan", "Entrada de Matriz", "debajo de la matriz aumentada",
+                     "Los vectores generadores se colocan como columnas de una matriz aumentada; Gauss-Jordan determina sus coeficientes y permite clasificar el sistema."),
+    "parameter_linear_combination": ("Combinación lineal con parámetro por Gauss-Jordan", "Gauss-Jordan", "Entrada de Matriz", "debajo de la matriz aumentada",
+                     "La pertenencia al espacio generado se expresa como un sistema para los coeficientes; Gauss-Jordan permite estudiar los valores del parámetro que lo hacen consistente."),
     "vector_equation": ("Conversión de ecuación vectorial a sistema", "Gauss-Jordan", "Entrada de Matriz", "debajo de la matriz aumentada",
                      "Los vectores se colocan como columnas de una matriz y sus coeficientes se determinan resolviendo el sistema."),
     "rref": ("Reducción por filas a forma escalonada reducida", "RREF", "Operaciones Matriciales", "en el grupo «RREF y clasificación»",
@@ -172,7 +172,7 @@ TIPOS_POR_EJERCICIO = {
     57: "Sistema de mezcla con análisis de consistencia",
     58: "Modelo de equilibrio económico",
     59: "Sistema lineal de asignación de recursos",
-    60: "Sistema lineal de distribución de inversiones",
+    60: "Distribución de inversiones",
 }
 
 RESPUESTAS_TIPO_ES = {
@@ -183,7 +183,7 @@ RESPUESTAS_TIPO_ES = {
     "mixture_consistency": "Sistema de mezcla y análisis de consistencia",
     "economic_exchange_equilibrium": "Modelo de equilibrio económico",
     "resource_allocation": "Sistema de asignación de recursos",
-    "investment_allocation": "Sistema de distribución de inversiones",
+    "investment_allocation": "Distribución de inversiones",
 }
 
 ETIQUETAS_CAMPOS = {
@@ -353,6 +353,13 @@ def traducir_datos_es(valor, clave_padre=None):
         return salida
     if isinstance(valor, (list, tuple)):
         return [traducir_datos_es(v, clave_padre) for v in valor]
+    if isinstance(valor, str) and clave_padre == "nutrient_rows":
+        return {
+            "calories": "Calorías",
+            "protein_g": "Proteínas (g)",
+            "carbohydrates_g": "Carbohidratos (g)",
+            "fat_g": "Grasas (g)",
+        }.get(valor, valor)
     if isinstance(valor, bool):
         return "Sí" if valor else "No"
     return deepcopy(valor)
@@ -487,7 +494,11 @@ def validar_presentacion(registros):
                 "boton": p["boton"],
             })
         texto = repr(p).lower()
-        if any(nombre in texto for nombre in TIPOS_SOLVER):
+        # Solo se buscan identificadores internos snake_case. Los nombres
+        # legítimos como Jacobi, Cramer y RREF no son etiquetas internas.
+        identificadores_internos = (nombre for nombre in TIPOS_SOLVER if "_" in nombre)
+        if any(re.search(r"(?<![a-z0-9])" + re.escape(nombre) + r"(?![a-z0-9])", texto)
+               for nombre in identificadores_internos):
             faltantes.append(registro.get("id"))
     return {
         "total": len(registros),
