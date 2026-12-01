@@ -1,0 +1,4621 @@
+{
+  "schema_version": "1.0",
+  "title": "Álgebra Lineal — Examen Final III Corte — catálogo de datos para solver",
+  "source": "Guía de Ejercicios Examen Final III-Corte_Algebra Lineal.pdf (26 páginas)",
+  "instructions": {
+    "authority": "La guía adjunta es la fuente de verdad. No corregir ni sustituir sus datos.",
+    "numeric_conventions": "Usar fracciones como cadenas cuando corresponda; no redondear entradas. Mostrar 6 decimales en métodos numéricos cuando la guía lo indique.",
+    "units": {
+      "I": "1-60",
+      "II": "61-100",
+      "IV": "101-131"
+    },
+    "common_solver_contract": "Cada registro debe cargarse en el módulo existente; no mostrar un ejercicio como implementado si faltan datos requeridos.",
+    "source_page_numbers": "Páginas impresas de la guía, no índices de página del visor PDF."
+  },
+  "exercises": [
+    {
+      "id": 1,
+      "unit": "I",
+      "topic": "Sistemas lineales / operaciones por filas",
+      "source_page": 3,
+      "statement": "Resolver por operaciones elementales sobre la matriz aumentada y verificar sustituyendo en el sistema original.",
+      "solver": "gauss_jordan",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            2,
+            1,
+            -6
+          ],
+          [
+            4,
+            -2,
+            -1,
+            -4
+          ],
+          [
+            2,
+            -1,
+            3,
+            19
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 2,
+      "unit": "I",
+      "topic": "Sistemas lineales / operaciones por filas",
+      "source_page": 3,
+      "statement": "Resolver por operaciones elementales sobre la matriz aumentada y verificar sustituyendo en el sistema original.",
+      "solver": "gauss_jordan",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            2,
+            -3,
+            16
+          ],
+          [
+            3,
+            1,
+            -1,
+            1
+          ],
+          [
+            2,
+            -3,
+            -4,
+            3
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 3,
+      "unit": "I",
+      "topic": "Sistemas lineales / operaciones por filas",
+      "source_page": 3,
+      "statement": "Resolver por operaciones elementales sobre la matriz aumentada y verificar sustituyendo en el sistema original.",
+      "solver": "gauss_jordan",
+      "payload": {
+        "augmented_matrix": [
+          [
+            2,
+            3,
+            1,
+            1
+          ],
+          [
+            5,
+            3,
+            4,
+            2
+          ],
+          [
+            1,
+            1,
+            -1,
+            1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 4,
+      "unit": "I",
+      "topic": "Sistemas lineales / operaciones por filas",
+      "source_page": 3,
+      "statement": "Resolver por operaciones elementales sobre la matriz aumentada y verificar sustituyendo en el sistema original.",
+      "solver": "gauss_jordan",
+      "payload": {
+        "augmented_matrix": [
+          [
+            3,
+            1,
+            -1,
+            1
+          ],
+          [
+            1,
+            -1,
+            2,
+            3
+          ],
+          [
+            2,
+            1,
+            1,
+            2
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 5,
+      "unit": "I",
+      "topic": "Sistemas lineales / operaciones por filas",
+      "source_page": 3,
+      "statement": "Resolver por operaciones elementales sobre la matriz aumentada y verificar sustituyendo en el sistema original.",
+      "solver": "gauss_jordan",
+      "payload": {
+        "augmented_matrix": [
+          [
+            2,
+            1,
+            1,
+            2
+          ],
+          [
+            1,
+            -1,
+            2,
+            4
+          ],
+          [
+            3,
+            1,
+            -1,
+            1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 6,
+      "unit": "I",
+      "topic": "Sistemas lineales / operaciones por filas",
+      "source_page": 4,
+      "statement": "Resolver por operaciones elementales sobre la matriz aumentada y verificar sustituyendo en el sistema original.",
+      "solver": "gauss_jordan",
+      "payload": {
+        "augmented_matrix": [
+          [
+            2,
+            -1,
+            1,
+            3
+          ],
+          [
+            1,
+            1,
+            1,
+            6
+          ],
+          [
+            1,
+            2,
+            -1,
+            2
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 7,
+      "unit": "I",
+      "topic": "Sistemas lineales / operaciones por filas",
+      "source_page": 4,
+      "statement": "Resolver por operaciones elementales sobre la matriz aumentada y verificar sustituyendo en el sistema original.",
+      "solver": "gauss_jordan",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            2,
+            -1,
+            3
+          ],
+          [
+            2,
+            4,
+            -2,
+            5
+          ],
+          [
+            1,
+            -1,
+            1,
+            2
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 8,
+      "unit": "I",
+      "topic": "Sistemas lineales / operaciones por filas",
+      "source_page": 4,
+      "statement": "Resolver por operaciones elementales sobre la matriz aumentada y verificar sustituyendo en el sistema original.",
+      "solver": "gauss_jordan",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            5,
+            7
+          ],
+          [
+            -2,
+            -7,
+            -5
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 9,
+      "unit": "I",
+      "topic": "Sistemas lineales / operaciones por filas",
+      "source_page": 4,
+      "statement": "Resolver por operaciones elementales sobre la matriz aumentada y verificar sustituyendo en el sistema original.",
+      "solver": "gauss_jordan",
+      "payload": {
+        "augmented_matrix": [
+          [
+            3,
+            6,
+            -3
+          ],
+          [
+            5,
+            7,
+            10
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 10,
+      "unit": "I",
+      "topic": "Sistemas lineales / operaciones por filas",
+      "source_page": 4,
+      "statement": "Resolver por operaciones elementales sobre la matriz aumentada y verificar sustituyendo en el sistema original.",
+      "solver": "gauss_jordan",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            2,
+            -13
+          ],
+          [
+            3,
+            -2,
+            1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 11,
+      "unit": "I",
+      "topic": "Intersección de rectas",
+      "source_page": 4,
+      "statement": "Rectas x1 + 2x2 = 4 y x1 - x2 = 1. Encontrar el punto de intersección.",
+      "solver": "linear_system",
+      "payload": {
+        "A": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            -1
+          ]
+        ],
+        "b": [
+          4,
+          1
+        ],
+        "variables": [
+          "x1",
+          "x2"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 12,
+      "unit": "I",
+      "topic": "Forma escalonada y escalonada reducida",
+      "source_page": 5,
+      "statement": "Clasificar las matrices a-e como forma escalonada reducida o solamente escalonada; justificar.",
+      "solver": "rref_classification",
+      "payload": {
+        "matrices": {
+          "a": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1
+            ]
+          ],
+          "b": [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "c": [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "d": [
+            [
+              1,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              2,
+              0,
+              2,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              4
+            ]
+          ],
+          "e": [
+            [
+              0,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "notes": "La matriz c se transcribe según el diagrama de la página 5; validar visualmente antes de usar.",
+      "transcription_status": "transcribed_visual_review_recommended"
+    },
+    {
+      "id": 13,
+      "unit": "I",
+      "topic": "Forma escalonada y escalonada reducida",
+      "source_page": 5,
+      "statement": "Clasificar las matrices a-c como forma escalonada reducida o solamente escalonada; justificar.",
+      "solver": "rref_classification",
+      "payload": {
+        "matrices": {
+          "a": [
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "b": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1
+            ]
+          ],
+          "c": [
+            [
+              1,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      },
+      "transcription_status": "transcribed_visual_review_recommended"
+    },
+    {
+      "id": 14,
+      "unit": "I",
+      "topic": "Reducción a forma escalonada reducida",
+      "source_page": 5,
+      "statement": "Reducir por filas a RREF; identificar pivotes en matriz original y final y columnas pivote.",
+      "solver": "rref",
+      "payload": {
+        "A": [
+          [
+            1,
+            2,
+            4,
+            8
+          ],
+          [
+            2,
+            4,
+            6,
+            8
+          ],
+          [
+            3,
+            6,
+            9,
+            12
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 15,
+      "unit": "I",
+      "topic": "Reducción a forma escalonada reducida",
+      "source_page": 6,
+      "statement": "Reducir por filas a RREF; identificar pivotes y columnas pivote.",
+      "solver": "rref",
+      "payload": {
+        "A": [
+          [
+            1,
+            2,
+            4,
+            5
+          ],
+          [
+            2,
+            4,
+            5,
+            4
+          ],
+          [
+            4,
+            5,
+            4,
+            2
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 16,
+      "unit": "I",
+      "topic": "Solución general desde matriz aumentada",
+      "source_page": 6,
+      "statement": "Encontrar solución general del sistema cuya matriz aumentada se muestra.",
+      "solver": "gauss_jordan",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            -3,
+            -5,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            3
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 17,
+      "unit": "I",
+      "topic": "Variables básicas/libres y solución paramétrica",
+      "source_page": 6,
+      "statement": "Reducir la matriz aumentada a RREF; identificar variables básicas/libres, columnas pivote, consistencia y solución general.",
+      "solver": "gauss_jordan_parametric",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            10
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 18,
+      "unit": "I",
+      "topic": "Variables básicas/libres y solución paramétrica",
+      "source_page": 6,
+      "statement": "Reducir la matriz aumentada a RREF; identificar variables básicas/libres, columnas pivote, consistencia y solución general.",
+      "solver": "gauss_jordan_parametric",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            5
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            5
+          ],
+          [
+            0,
+            0,
+            1,
+            2,
+            1,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 19,
+      "unit": "I",
+      "topic": "Variables básicas/libres y solución paramétrica",
+      "source_page": 6,
+      "statement": "Reducir la matriz aumentada a RREF; identificar variables básicas/libres, columnas pivote, consistencia y solución general.",
+      "solver": "gauss_jordan_parametric",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            5
+          ],
+          [
+            0,
+            1,
+            2,
+            1,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            1,
+            2,
+            1,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            2
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 20,
+      "unit": "I",
+      "topic": "Variables básicas/libres y solución paramétrica",
+      "source_page": 6,
+      "statement": "Reducir la matriz aumentada a RREF; identificar variables básicas/libres, columnas pivote, consistencia y solución general.",
+      "solver": "gauss_jordan_parametric",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            1,
+            1,
+            1,
+            6
+          ],
+          [
+            2,
+            2,
+            2,
+            2,
+            12
+          ],
+          [
+            1,
+            -1,
+            1,
+            -1,
+            0
+          ],
+          [
+            3,
+            1,
+            2,
+            1,
+            10
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 21,
+      "unit": "I",
+      "topic": "Variables básicas/libres y solución paramétrica",
+      "source_page": 6,
+      "statement": "Reducir la matriz aumentada a RREF; identificar variables básicas/libres, columnas pivote, consistencia y solución general.",
+      "solver": "gauss_jordan_parametric",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            2,
+            1,
+            0,
+            1,
+            3
+          ],
+          [
+            2,
+            4,
+            0,
+            1,
+            2,
+            6
+          ],
+          [
+            1,
+            2,
+            1,
+            1,
+            0,
+            4
+          ],
+          [
+            3,
+            6,
+            2,
+            1,
+            4,
+            9
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 22,
+      "unit": "I",
+      "topic": "Variables básicas/libres y solución paramétrica",
+      "source_page": 7,
+      "statement": "Reducir la matriz aumentada a RREF; identificar variables básicas/libres, columnas pivote, consistencia y solución general.",
+      "solver": "gauss_jordan_parametric",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            0,
+            2,
+            1,
+            3,
+            4
+          ],
+          [
+            0,
+            1,
+            1,
+            2,
+            1,
+            3
+          ],
+          [
+            2,
+            0,
+            4,
+            2,
+            6,
+            8
+          ],
+          [
+            1,
+            1,
+            3,
+            3,
+            4,
+            7
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 23,
+      "unit": "I",
+      "topic": "Variables básicas/libres y solución paramétrica",
+      "source_page": 7,
+      "statement": "Reducir la matriz aumentada a RREF; identificar variables básicas/libres, columnas pivote, consistencia y solución general.",
+      "solver": "gauss_jordan_parametric",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            2,
+            3,
+            0,
+            1,
+            4
+          ],
+          [
+            2,
+            4,
+            6,
+            0,
+            2,
+            8
+          ],
+          [
+            1,
+            2,
+            3,
+            0,
+            1,
+            5
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 24,
+      "unit": "I",
+      "topic": "Variables básicas/libres y solución paramétrica",
+      "source_page": 7,
+      "statement": "Reducir la matriz aumentada a RREF; identificar variables básicas/libres, columnas pivote, consistencia y solución general.",
+      "solver": "gauss_jordan_parametric",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            2,
+            0,
+            1,
+            1,
+            4
+          ],
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            -1,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            2,
+            5
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 25,
+      "unit": "I",
+      "topic": "Variables básicas/libres y solución paramétrica",
+      "source_page": 7,
+      "statement": "Reducir la matriz aumentada a RREF; identificar variables básicas/libres, columnas pivote, consistencia y solución general.",
+      "solver": "gauss_jordan_parametric",      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            2,
+            1,
+            0,
+            3,
+            6
+          ],
+          [
+            2,
+            4,
+            2,
+            0,
+            6,
+            12
+          ],
+          [
+            1,
+            0,
+            -1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            0,
+            3
+          ],
+          [
+            2,
+            2,
+            1,
+            1,
+            3,
+            5
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 26,
+      "unit": "I",
+      "topic": "Variables básicas/libres y solución paramétrica",
+      "source_page": 7,
+      "statement": "Reducir la matriz aumentada a RREF; identificar variables básicas/libres, columnas pivote, consistencia y solución general.",
+      "solver": "gauss_jordan_parametric",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            2,
+            1,
+            -1,
+            5
+          ],
+          [
+            2,
+            4,
+            3,
+            1,
+            14
+          ],
+          [
+            1,
+            2,
+            2,
+            2,
+            9
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 27,
+      "unit": "I",
+      "topic": "Consistencia y solución general",
+      "source_page": 7,
+      "statement": "Determinar consistencia y solución general; justificar con RREF.",
+      "solver": "gauss_jordan_parametric",
+      "payload": {
+        "augmented_matrix": [
+          [
+            1,
+            -2,
+            -1,
+            3,
+            0
+          ],
+          [
+            -2,
+            4,
+            5,
+            -5,
+            3
+          ],
+          [
+            3,
+            -6,
+            -6,
+            8,
+            2
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 28,
+      "unit": "I",
+      "topic": "Forma matricial Ax=b",
+      "source_page": 8,
+      "statement": "Identificar A, x y b a partir del sistema.",
+      "solver": "matrix_equation",
+      "payload": {
+        "A": [
+          [
+            3,
+            2,
+            -1
+          ],
+          [
+            -1,
+            0,
+            4
+          ],
+          [
+            0,
+            2,
+            3
+          ]
+        ],
+        "b": [
+          5,
+          2,
+          -1
+        ],
+        "variables": [
+          "x1",
+          "x2",
+          "x3"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 29,
+      "unit": "I",
+      "topic": "Forma matricial Ax=b",
+      "source_page": 8,
+      "statement": "Identificar A, x y b a partir del sistema.",
+      "solver": "matrix_equation",
+      "payload": {
+        "A": [
+          [
+            1,
+            -1,
+            0
+          ],
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            -1
+          ]
+        ],
+        "b": [
+          1,
+          2,
+          0
+        ],
+        "variables": [
+          "x1",
+          "x2",
+          "x3"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 30,
+      "unit": "I",
+      "topic": "Forma matricial Ax=b",
+      "source_page": 8,
+      "statement": "Identificar A, x y b a partir del sistema.",
+      "solver": "matrix_equation",
+      "payload": {
+        "A": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            2,
+            -1,
+            1
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "b": [
+          3,
+          4,
+          3
+        ],
+        "variables": [
+          "x1",
+          "x2",
+          "x3"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 31,
+      "unit": "I",
+      "topic": "Producto matriz-vector y combinación lineal",
+      "source_page": 8,
+      "statement": "Calcular Av, expresar como combinación lineal de columnas y explicar.",
+      "solver": "matrix_vector",
+      "payload": {
+        "A": [
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            -1,
+            3,
+            2
+          ],
+          [
+            2,
+            0,
+            -1
+          ]
+        ],
+        "v": [
+          2,
+          -1,
+          3
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 32,
+      "unit": "I",
+      "topic": "Producto matriz-vector y combinación lineal",
+      "source_page": 8,
+      "statement": "Calcular Av, expresar como combinación lineal de columnas y explicar.",
+      "solver": "matrix_vector",
+      "payload": {
+        "A": [
+          [
+            "1/2",
+            0,
+            "1/3"
+          ],
+          [
+            0,
+            "1/2",
+            "1/3"
+          ],
+          [
+            "1/3",
+            "1/3",
+            0
+          ]
+        ],
+        "v": [
+          1,
+          1,
+          1
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 33,
+      "unit": "I",
+      "topic": "Producto matriz-vector y combinación lineal",
+      "source_page": 8,
+      "statement": "Calcular Av, expresar como combinación lineal de columnas y explicar.",
+      "solver": "matrix_vector",
+      "payload": {
+        "A": [
+          [
+            2,
+            1,
+            -1
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ],
+        "v": [
+          1,
+          2,
+          1
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 34,
+      "unit": "I",
+      "topic": "Operaciones vectoriales",
+      "source_page": 9,
+      "statement": "Calcular u+v y u−2v en los dos apartados.",
+      "solver": "vector_operations",
+      "payload": {
+        "cases": [
+          {
+            "u": [
+              -1,
+              2
+            ],
+            "v": [
+              -3,
+              -1
+            ]
+          },
+          {
+            "u": [
+              3,
+              2
+            ],
+            "v": [
+              2,
+              -1
+            ]
+          }
+        ],
+        "operations": [
+          "u+v",
+          "u-2v"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 35,
+      "unit": "I",
+      "topic": "Ecuación vectorial a sistema",
+      "source_page": 9,
+      "statement": "Convertir ecuación vectorial a sistema y analizar solución.",
+      "solver": "vector_equation",
+      "payload": {
+        "vectors": [
+          [
+            3,
+            -2,
+            8
+          ],
+          [
+            5,
+            0,
+            -9
+          ]
+        ],
+        "rhs": [
+          2,
+          -3,
+          8
+        ],
+        "variables": [
+          "x1",
+          "x2"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 36,
+      "unit": "I",
+      "topic": "Ecuación vectorial a sistema",
+      "source_page": 9,
+      "statement": "Convertir ecuación vectorial a sistema y analizar solución.",
+      "solver": "vector_equation",
+      "payload": {
+        "vectors": [
+          [
+            3,
+            -2
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            -2,
+            1
+          ]
+        ],
+        "rhs": [
+          0,
+          0
+        ],
+        "variables": [
+          "x1",
+          "x2",
+          "x3"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 37,
+      "unit": "I",
+      "topic": "Sistema a ecuación vectorial",
+      "source_page": 9,
+      "statement": "Escribir ecuación vectorial equivalente y analizar solución.",
+      "solver": "linear_system",
+      "payload": {
+        "A": [
+          [
+            0,
+            1,
+            5
+          ],
+          [
+            4,
+            6,
+            -1
+          ],
+          [
+            -1,
+            3,
+            -8
+          ]
+        ],
+        "b": [
+          0,
+          0,
+          0
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 38,
+      "unit": "I",
+      "topic": "Sistema a ecuación vectorial",
+      "source_page": 9,
+      "statement": "Escribir ecuación vectorial equivalente y analizar solución.",
+      "solver": "linear_system",
+      "payload": {
+        "A": [
+          [
+            3,
+            -2,
+            4
+          ],
+          [
+            -2,
+            -7,
+            5
+          ],
+          [
+            5,
+            4,
+            -3
+          ]
+        ],
+        "b": [
+          3,
+          1,
+          2
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 39,
+      "unit": "I",
+      "topic": "Combinación lineal",
+      "source_page": 9,
+      "statement": "Determinar si b es combinación lineal de las columnas/vectores.",
+      "solver": "linear_combination",
+      "payload": {
+        "A": [
+          [
+            1,
+            -4,
+            2
+          ],
+          [
+            0,
+            3,
+            5
+          ],
+          [
+            -2,
+            8,
+            -4
+          ]
+        ],
+        "b": [
+          3,
+          -7,
+          -3
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 40,
+      "unit": "I",
+      "topic": "Combinación lineal",
+      "source_page": 10,
+      "statement": "Determinar si b es combinación lineal de las columnas/vectores.",
+      "solver": "linear_combination",
+      "payload": {
+        "A": [
+          [
+            1,
+            0,
+            5
+          ],
+          [
+            -2,
+            1,
+            -6
+          ],
+          [
+            0,
+            2,
+            8
+          ]
+        ],
+        "b": [
+          2,
+          -1,
+          6
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 41,
+      "unit": "I",
+      "topic": "Combinación lineal",
+      "source_page": 10,
+      "statement": "Determinar si b es combinación lineal de las columnas/vectores.",
+      "solver": "linear_combination",
+      "payload": {
+        "A": [
+          [
+            1,
+            0,
+            5
+          ],
+          [
+            -2,
+            1,
+            -6
+          ],
+          [
+            0,
+            2,
+            8
+          ]
+        ],
+        "b": [
+          2,
+          -1,
+          6
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 42,
+      "unit": "I",
+      "topic": "Combinación lineal",
+      "source_page": 10,
+      "statement": "Determinar si b es combinación lineal de las columnas/vectores.",
+      "solver": "linear_combination",
+      "payload": {
+        "A": [
+          [
+            1,
+            -2,
+            -6
+          ],
+          [
+            0,
+            3,
+            7
+          ],
+          [
+            1,
+            -2,
+            5
+          ]
+        ],
+        "b": [
+          11,
+          -5,
+          9
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 43,
+      "unit": "I",
+      "topic": "Pertenencia a espacio generado",
+      "source_page": 10,
+      "statement": "Encontrar h para que y pertenezca a Gen{v1,v2,v3}.",
+      "solver": "parameter_linear_combination",
+      "payload": {
+        "vectors": [
+          [
+            1,
+            -1,
+            -2
+          ],
+          [
+            5,
+            -4,
+            -7
+          ],
+          [
+            -3,
+            1,
+            0
+          ]
+        ],
+        "target": [
+          -4,
+          3,
+          "h"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 44,
+      "unit": "I",
+      "topic": "Independencia lineal de pares",
+      "source_page": 10,
+      "statement": "Determinar independencia de los pares indicados.",
+      "solver": "vector_independence",
+      "payload": {
+        "vectors": {
+          "u": [
+            3,
+            2,
+            -4
+          ],
+          "v": [
+            -6,
+            1,
+            7
+          ],
+          "w": [
+            0,
+            -5,
+            2
+          ],
+          "z": [
+            3,
+            7,
+            -5
+          ]
+        },
+        "pairs": [
+          "u,v",
+          "u,w",
+          "u,z"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 45,
+      "unit": "I",
+      "topic": "Independencia lineal de pares",
+      "source_page": 10,
+      "statement": "Determinar independencia de los pares indicados.",
+      "solver": "vector_independence",
+      "payload": {
+        "vectors": {
+          "u": [
+            3,
+            2,
+            -4
+          ],
+          "v": [
+            -6,
+            1,
+            7
+          ],
+          "w": [
+            0,
+            -5,
+            2
+          ],
+          "z": [
+            3,
+            7,
+            -5
+          ]
+        },
+        "pairs": [
+          "v,w",
+          "v,z",
+          "w,z"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 46,
+      "unit": "I",
+      "topic": "Independencia lineal de polinomios",
+      "source_page": 10,
+      "statement": "Determinar independencia de x−2x², x²−4x y −7x+8x².",
+      "solver": "polynomial_independence",
+      "payload": {
+        "polynomials": [
+          {
+            "x": 1,
+            "x2": -2
+          },
+          {
+            "x": -4,
+            "x2": 1
+          },
+          {
+            "x": -7,
+            "x2": 8
+          }
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 47,
+      "unit": "I",
+      "topic": "Independencia lineal",
+      "source_page": 11,
+      "statement": "Determinar si v1 y v2 son dependientes o independientes.",
+      "solver": "vector_independence",
+      "payload": {
+        "vectors": [
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            3,
+            1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 48,
+      "unit": "I",
+      "topic": "Independencia lineal",
+      "source_page": 11,
+      "statement": "Verificar independencia de la familia de vectores.",
+      "solver": "vector_independence",
+      "payload": {
+        "vectors": [
+          [
+            1,
+            -1,
+            0
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 49,
+      "unit": "I",
+      "topic": "Intersección de planos",
+      "source_page": 11,
+      "statement": "Determinar si los planos se intersecan y describir la intersección.",
+      "solver": "linear_system",
+      "payload": {
+        "A": [
+          [
+            1,
+            4,
+            -5
+          ],
+          [
+            2,
+            -1,
+            8
+          ]
+        ],
+        "b": [
+          0,
+          9
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 50,
+      "unit": "I",
+      "topic": "Aplicación: producción minera",
+      "source_page": 11,
+      "statement": "Mina 1 produce 30 t cobre y 600 kg plata/día; mina 2 produce 40 t cobre y 380 kg plata/día. Objetivo: 240 t cobre y 2824 kg plata.",
+      "solver": "word_problem_linear_system",
+      "payload": {
+        "variables": [
+          "x1_dias_mina1",
+          "x2_dias_mina2"
+        ],
+        "A": [
+          [
+            30,
+            40
+          ],
+          [
+            600,
+            380
+          ]
+        ],
+        "b": [
+          240,
+          2824
+        ],
+        "vector_equation": "x1*[30,600] + x2*[40,380] = [240,2824]",
+        "subparts": {
+          "a": "Interpretar físicamente 5*v1",
+          "b": "Plantear ecuación vectorial sin resolver",
+          "c": "Resolver"
+        }
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 51,
+      "unit": "I",
+      "topic": "Balanceo químico",
+      "source_page": 12,
+      "statement": "Al2O3 + C -> Al + CO2",
+      "solver": "chemical_balance",
+      "payload": {
+        "species": [
+          "Al2O3",
+          "C",
+          "Al",
+          "CO2"
+        ],
+        "sides": [
+          "L",
+          "L",
+          "R",
+          "R"
+        ],
+        "elements": [
+          "Al",
+          "O",
+          "C"
+        ],
+        "atom_counts": {
+          "Al2O3": {
+            "Al": 2,
+            "O": 3
+          },
+          "C": {
+            "C": 1
+          },
+          "Al": {
+            "Al": 1
+          },
+          "CO2": {
+            "C": 1,
+            "O": 2
+          }
+        },
+        "unknowns": [
+          "x1",
+          "x2",
+          "x3",
+          "x4"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 52,
+      "unit": "I",
+      "topic": "Balanceo químico",
+      "source_page": 12,
+      "statement": "NaHCO3 + H3C6H5O7 -> Na3C6H5O7 + H2O + CO2",
+      "solver": "chemical_balance",
+      "payload": {
+        "species": [
+          "NaHCO3",
+          "H3C6H5O7",
+          "Na3C6H5O7",
+          "H2O",
+          "CO2"
+        ],
+        "sides": [
+          "L",
+          "L",
+          "R",
+          "R",
+          "R"
+        ],
+        "elements": [
+          "Na",
+          "H",
+          "C",
+          "O"
+        ],
+        "atom_counts": {
+          "NaHCO3": {
+            "Na": 1,
+            "H": 1,
+            "C": 1,
+            "O": 3
+          },
+          "H3C6H5O7": {
+            "H": 8,
+            "C": 6,
+            "O": 7
+          },
+          "Na3C6H5O7": {
+            "Na": 3,
+            "C": 6,
+            "H": 5,
+            "O": 7
+          },
+          "H2O": {
+            "H": 2,
+            "O": 1
+          },
+          "CO2": {
+            "C": 1,
+            "O": 2
+          }
+        },
+        "unknowns": [
+          "x1",
+          "x2",
+          "x3",
+          "x4",
+          "x5"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 53,
+      "unit": "I",
+      "topic": "Balanceo químico con carga",
+      "source_page": 12,
+      "statement": "H3O+ + CaCO3 -> H2O + Ca2+ + CO2",
+      "solver": "chemical_balance",
+      "payload": {
+        "species": [
+          "H3O+",          "CaCO3",
+          "H2O",
+          "Ca2+",
+          "CO2"
+        ],
+        "sides": [
+          "L",
+          "L",
+          "R",
+          "R",
+          "R"
+        ],
+        "elements": [
+          "H",
+          "O",
+          "Ca",
+          "C"
+        ],
+        "charges": [
+          1,
+          0,
+          0,
+          2,
+          0
+        ],
+        "atom_counts": {
+          "H3O+": {
+            "H": 3,
+            "O": 1
+          },
+          "CaCO3": {
+            "Ca": 1,
+            "C": 1,
+            "O": 3
+          },
+          "H2O": {
+            "H": 2,
+            "O": 1
+          },
+          "Ca2+": {
+            "Ca": 1
+          },
+          "CO2": {
+            "C": 1,
+            "O": 2
+          }
+        },
+        "unknowns": [
+          "x1",
+          "x2",
+          "x3",
+          "x4",
+          "x5"
+        ],
+        "notes": "La guía pide conservar átomos y carga eléctrica. Las especies y cargas se transcriben literalmente."
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 54,
+      "unit": "I",
+      "topic": "Balanceo químico",
+      "source_page": 12,
+      "statement": "B2S3 + H2O -> H3BO3 + H2S",
+      "solver": "chemical_balance",
+      "payload": {
+        "species": [
+          "B2S3",
+          "H2O",
+          "H3BO3",
+          "H2S"
+        ],
+        "sides": [
+          "L",
+          "L",
+          "R",
+          "R"
+        ],
+        "elements": [
+          "B",
+          "S",
+          "H",
+          "O"
+        ],
+        "atom_counts": {
+          "B2S3": {
+            "B": 2,
+            "S": 3
+          },
+          "H2O": {
+            "H": 2,
+            "O": 1
+          },
+          "H3BO3": {
+            "H": 3,
+            "B": 1,
+            "O": 3
+          },
+          "H2S": {
+            "H": 2,
+            "S": 1
+          }
+        },
+        "unknowns": [
+          "x1",
+          "x2",
+          "x3",
+          "x4"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 55,
+      "unit": "I",
+      "topic": "Balanceo químico / fotosíntesis",
+      "source_page": 12,
+      "statement": "x1 CO2 + x2 H2O -> x3 C6H12O6 + x4 O2; coeficientes enteros positivos coprimos.",
+      "solver": "chemical_balance",
+      "payload": {
+        "species": [
+          "CO2",
+          "H2O",
+          "C6H12O6",
+          "O2"
+        ],
+        "sides": [
+          "L",
+          "L",
+          "R",
+          "R"
+        ],
+        "elements": [
+          "C",
+          "H",
+          "O"
+        ],
+        "atom_counts": {
+          "CO2": {
+            "C": 1,
+            "O": 2
+          },
+          "H2O": {
+            "H": 2,
+            "O": 1
+          },
+          "C6H12O6": {
+            "C": 6,
+            "H": 12,
+            "O": 6
+          },
+          "O2": {
+            "O": 2
+          }
+        },
+        "unknowns": [
+          "x1",
+          "x2",
+          "x3",
+          "x4"
+        ],
+        "primitive_positive_integers": true
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 56,
+      "unit": "I",
+      "topic": "Aplicación: red de flujos",
+      "source_page": 13,
+      "statement": "Resolver balances de flujo en la red; entradas/salidas externas indicadas en el diagrama.",
+      "solver": "network_flow",
+      "payload": {
+        "external_flows": {
+          "left_upper": 80,
+          "left_lower": 60,
+          "top_left": 30,
+          "top_right": 40,
+          "right_upper": 100,
+          "right_lower": 90,
+          "bottom_left": 20,
+          "bottom_right": 40
+        },
+        "internal_variables": [
+          "x1",
+          "x2",
+          "x3",
+          "x4",
+          "x5",
+          "x6"
+        ],
+        "diagram_nodes": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "solver_instruction": "Construir una ecuación de conservación de flujo por nodo usando las flechas del diagrama de la página 13. No asumir sentidos distintos a los dibujados.",
+        "notes": "Los sentidos de cada x_i deben transcribirse del diagrama original; el PDF visual es necesario para asignar signos con certeza."
+      },
+      "transcription_status": "requires_visual_numeric_completion",
+      "notes": " No resolver con signos automáticos hasta convertir las flechas internas del diagrama en ecuaciones nodales."
+    },
+    {
+      "id": 57,
+      "unit": "I",
+      "topic": "Aplicación: mezcla de cereales",
+      "source_page": 13,
+      "statement": "Mezclar dos cereales para obtener exactamente 295 calorías, 9 g proteína, 48 g carbohidratos y 8 g grasa.",
+      "solver": "mixture_linear_system",
+      "payload": {
+        "target": [
+          295,
+          9,
+          48,
+          8
+        ],
+        "target_units": [
+          "kcal",
+          "g",
+          "g",
+          "g"
+        ],
+        "variables": [
+          "porcion_cereal_1",
+          "porcion_cereal_2"
+        ],
+        "matrix_columns": [
+          "valores_por_porcion_cereal_1",
+          "valores_por_porcion_cereal_2"
+        ],
+        "source_table_required": true,
+        "notes": "La tabla nutricional aparece como imagen. No inventar los ocho valores: leerlos de la tabla de la página 13 en el PDF original antes de resolver."
+      },
+      "transcription_status": "requires_visual_numeric_completion",
+      "notes": " La tabla escaneada debe ampliarse para extraer los valores por porción de ambos cereales."
+    },
+    {
+      "id": 58,
+      "unit": "I",
+      "topic": "Aplicación: economía de tres sectores",
+      "source_page": 13,
+      "statement": "Sectores combustibles/energía, manufactura y servicios. Ventas: sector 1 vende 80% a manufactura, 10% a servicios y retiene resto; manufactura vende 10% a combustibles, 80% a servicios y conserva resto; servicios vende 20% a combustibles, 40% a manufactura y retiene resto. Precio de servicios = 100.",
+      "solver": "economic_input_output",
+      "payload": {
+        "sectors": [
+          "combustibles_energia",
+          "manufactura",
+          "servicios"
+        ],
+        "sales_percent_by_seller": {
+          "combustibles_energia": {
+            "combustibles_energia": 10,
+            "manufactura": 80,
+            "servicios": 10
+          },
+          "manufactura": {
+            "combustibles_energia": 10,
+            "manufactura": 10,
+            "servicios": 80
+          },
+          "servicios": {
+            "combustibles_energia": 20,
+            "manufactura": 40,
+            "servicios": 40
+          }
+        },
+        "known_price": {
+          "servicios": 100
+        },
+        "solver_instruction": "Construir tabla de intercambio según porcentajes por sector vendedor; plantear equilibrio ingresos=gastos y resolver precios."
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 59,
+      "unit": "I",
+      "topic": "Aplicación: planificación de producción",
+      "source_page": 14,
+      "statement": "Productos: sillas, mesas, escritorios. Recursos por unidad: silla 2 m² madera, 10 tornillos, 3 h; mesa 3 m², 8 tornillos, 4 h; escritorio 5 m², 16 tornillos, 6 h. Disponibles: 180 m², 600 tornillos, 240 h.",
+      "solver": "resource_allocation",
+      "payload": {
+        "variables": [
+          "sillas",
+          "mesas",
+          "escritorios"
+        ],
+        "A": [
+          [
+            2,
+            3,
+            5
+          ],
+          [
+            10,
+            8,
+            16
+          ],
+          [
+            3,
+            4,
+            6
+          ]
+        ],
+        "b": [
+          180,
+          600,
+          240
+        ],
+        "resource_rows": [
+          "madera_m2",
+          "tornillos",
+          "horas_trabajo"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 60,
+      "unit": "I",
+      "topic": "Aplicación: inversiones",
+      "source_page": 14,
+      "statement": "Invertir $12,000 en fondos al 4%, 6% y 8%; interés anual total $780; inversión al 8% es el doble de la inversión al 4%.",
+      "solver": "investment_linear_system",
+      "payload": {
+        "variables": [
+          "fondo_4",
+          "fondo_6",
+          "fondo_8"
+        ],
+        "A": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0.04,
+            0.06,
+            0.08
+          ],
+          [
+            -2,
+            0,
+            1
+          ]
+        ],
+        "b": [
+          12000,
+          780,
+          0
+        ],
+        "equations": [
+          "x1+x2+x3=12000",
+          "0.04*x1+0.06*x2+0.08*x3=780",
+          "x3=2*x1"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 61,
+      "unit": "II",
+      "topic": "Propiedad distributiva A(u+v)=Au+Av",
+      "source_page": 15,
+      "statement": "Verificar A(u+v)=Au+Av mostrando operaciones intermedias.",
+      "solver": "matrix_distributive",
+      "payload": {
+        "A": [
+          [
+            3,
+            -2
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "u": [
+          2,
+          -1
+        ],
+        "v": [
+          1,
+          3
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 62,
+      "unit": "II",
+      "topic": "Propiedad distributiva A(u+v)=Au+Av",
+      "source_page": 15,
+      "statement": "Verificar A(u+v)=Au+Av mostrando operaciones intermedias.",
+      "solver": "matrix_distributive",
+      "payload": {
+        "A": [
+          [
+            "1/2",
+            "1/3"
+          ],
+          [
+            "-1/3",
+            "1/2"
+          ]
+        ],
+        "u": [
+          1,
+          0
+        ],
+        "v": [
+          0,
+          1
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 63,
+      "unit": "II",
+      "topic": "Propiedad distributiva A(u+v)=Au+Av",
+      "source_page": 15,
+      "statement": "Verificar A(u+v)=Au+Av mostrando operaciones intermedias.",
+      "solver": "matrix_distributive",
+      "payload": {
+        "A": [
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "u": [
+          1,
+          2
+        ],
+        "v": [
+          3,
+          -1
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 64,
+      "unit": "II",
+      "topic": "Operación matricial",
+      "source_page": 15,
+      "statement": "Resolver la operación matricial indicada en la página 15.",
+      "solver": "matrix_expression",
+      "payload": {
+        "expression": "(A - (5/3)B)",
+        "A": [
+          [
+            3,
+            -1
+          ],
+          [
+            0,
+            -3
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "B": [
+          [
+            12,
+            -6
+          ],
+          [
+            -9,
+            0
+          ],
+          [
+            0,
+            6
+          ]
+        ]
+      },
+      "notes": "La composición exacta de paréntesis y escalares debe respetar la notación visual de la página 15. El árbol de operaciones no se debe inferir; verificar expresión exacta en página 15.",
+      "transcription_status": "requires_exact_expression_visual_confirmation"
+    },
+    {
+      "id": 65,
+      "unit": "II",
+      "topic": "Operación matricial",
+      "source_page": 15,
+      "statement": "Resolver la operación matricial indicada en la página 15.",
+      "solver": "matrix_expression",
+      "payload": {
+        "A": [
+          [
+            -1,
+            8,
+            -3
+          ],
+          [
+            0,
+            10,
+            -4
+          ]
+        ],
+        "B": [
+          [
+            5,
+            -6
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "C": [
+          [
+            -2,
+            4
+          ],
+          [
+            -6,
+            2
+          ],
+          [
+            -4,
+            -6
+          ]
+        ],
+        "expression": "A*(...)"
+      },
+      "notes": "Transcribir exactamente paréntesis y escalar desde la página 15 antes de ejecutar. El árbol de operaciones no se debe inferir; verificar expresión exacta en página 15.",
+      "transcription_status": "requires_exact_expression_visual_confirmation"
+    },
+    {
+      "id": 66,
+      "unit": "II",
+      "topic": "Propiedad de transpuesta y escalar",
+      "source_page": 16,
+      "statement": "Verificar (r(A+B))^T = r(A^T+B^T).",
+      "solver": "matrix_property",
+      "payload": {
+        "A": [
+          [
+            2,
+            -1
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            -4,
+            5
+          ]
+        ],
+        "B": [
+          [
+            -1,
+            4
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "r": -2
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 67,
+      "unit": "II",
+      "topic": "Propiedad de transpuesta y escalar",
+      "source_page": 16,
+      "statement": "Verificar (r(A+B))^T = r(A^T+B^T).",
+      "solver": "matrix_property",
+      "payload": {
+        "A": [
+          [
+            1,
+            -2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            -1,
+            2
+          ]
+        ],
+        "B": [
+          [
+            2,
+            1
+          ],
+          [
+            -3,
+            0
+          ],
+          [
+            5,
+            -4
+          ]
+        ],
+        "r": 3
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 68,
+      "unit": "II",
+      "topic": "Operaciones matriciales y transpuesta",
+      "source_page": 16,
+      "statement": "Calcular A^T−AB y AB−B^T.",
+      "solver": "matrix_expression",
+      "payload": {
+        "A": [
+          [
+            -1,
+            0,
+            2
+          ],
+          [
+            1,
+            3,
+            -2
+          ],
+          [
+            0,
+            2,
+            -3
+          ]
+        ],
+        "B": [
+          [
+            -2,
+            0,
+            -3
+          ],
+          [
+            2,
+            -2,
+            -1
+          ],
+          [
+            3,
+            1,
+            0
+          ]
+        ],
+        "expressions": [
+          "A^T - A*B",
+          "A*B - B^T"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 69,
+      "unit": "II",
+      "topic": "Determinantes",
+      "source_page": 16,
+      "statement": "Calcular determinante por Sarrus, cofactores o reducción por filas.",
+      "solver": "determinant",
+      "payload": {
+        "A": [
+          [
+            3,
+            4,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 70,
+      "unit": "II",
+      "topic": "Determinantes",
+      "source_page": 16,
+      "statement": "Calcular determinante por Sarrus, cofactores o reducción por filas.",
+      "solver": "determinant",
+      "payload": {
+        "A": [
+          [
+            1,
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            -1,
+            0,
+            4
+          ],
+          [
+            2,
+            3,
+            0,
+            0
+          ],
+          [
+            1,
+            5,
+            -2,
+            6
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 71,
+      "unit": "II",
+      "topic": "Determinantes",
+      "source_page": 16,
+      "statement": "Calcular determinante por Sarrus, cofactores o reducción por filas.",
+      "solver": "determinant",
+      "payload": {
+        "A": [
+          [
+            1,
+            0,
+            -1,
+            0
+          ],
+          [
+            2,
+            1,
+            0,
+            -3
+          ],
+          [
+            0,
+            -2,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            0,
+            -1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 72,
+      "unit": "II",
+      "topic": "Determinantes",
+      "source_page": 17,
+      "statement": "Calcular determinante por Sarrus, cofactores o reducción por filas.",
+      "solver": "determinant",
+      "payload": {
+        "A": [
+          [
+            1,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            -2,
+            0
+          ],
+          [
+            -1,
+            0,
+            -2,
+            1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 73,
+      "unit": "II",
+      "topic": "Determinantes",
+      "source_page": 17,
+      "statement": "Calcular determinante por Sarrus, cofactores o reducción por filas.",
+      "solver": "determinant",
+      "payload": {
+        "A": [
+          [
+            1,
+            3,
+            5,
+            2
+          ],
+          [
+            0,
+            -1,
+            3,
+            4
+          ],
+          [
+            2,
+            1,
+            9,
+            6
+          ],
+          [
+            3,
+            2,
+            4,
+            8
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 74,
+      "unit": "II",
+      "topic": "Determinantes",
+      "source_page": 17,
+      "statement": "Calcular determinante por Sarrus, cofactores o reducción por filas.",
+      "solver": "determinant",
+      "payload": {
+        "A": [
+          [
+            1,
+            -3,
+            1,
+            -2
+          ],
+          [
+            2,
+            -5,
+            -1,
+            -2
+          ],
+          [
+            0,
+            -4,
+            5,
+            1
+          ],
+          [
+            -3,
+            10,
+            -6,
+            8
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 75,
+      "unit": "II",
+      "topic": "Independencia lineal mediante determinante",
+      "source_page": 17,
+      "statement": "Usar determinante para decidir independencia de v1,v2,v3.",
+      "solver": "determinant_independence",
+      "payload": {
+        "vectors": [
+          [
+            5,
+            -7,
+            9
+          ],
+          [
+            -3,
+            3,
+            -5
+          ],
+          [
+            2,
+            -7,
+            5
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 76,
+      "unit": "II",
+      "topic": "Propiedad det(AB)",
+      "source_page": 17,
+      "statement": "Calcular det(A), det(B), det(AB) y verificar producto.",
+      "solver": "det_product",
+      "payload": {
+        "A": [
+          [
+            2,
+            1,
+            0
+          ],
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "B": [
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 77,
+      "unit": "II",
+      "topic": "Matriz inversa por determinante",
+      "source_page": 17,
+      "statement": "Encontrar A^-1 si existe y justificar mediante determinante.",
+      "solver": "inverse",
+      "payload": {
+        "A": [
+          [
+            1,
+            -2,
+            -1
+          ],
+          [
+            -1,
+            5,
+            6
+          ],
+          [
+            5,
+            -4,
+            5
+          ]
+        ],
+        "method": "determinant"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 78,
+      "unit": "II",
+      "topic": "Invertibilidad",
+      "source_page": 18,
+      "statement": "Determinar si A es invertible y justificar.",
+      "solver": "invertibility",
+      "payload": {
+        "A": [
+          [
+            2,
+            3,
+            4
+          ],          [
+            2,
+            3,
+            4
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 79,
+      "unit": "II",
+      "topic": "Inversa por Gauss-Jordan",
+      "source_page": 18,
+      "statement": "Calcular A^-1 con [A|I] y verificar AA^-1=I.",
+      "solver": "inverse_gauss_jordan",
+      "payload": {
+        "A": [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 80,
+      "unit": "II",
+      "topic": "Inversa por adjunta y cofactores",
+      "source_page": 18,
+      "statement": "Calcular det(A), menores, cofactores, adjunta e inversa; verificar coherencia.",
+      "solver": "inverse_adjugate",
+      "payload": {
+        "A": [
+          [
+            "1/2",
+            "1/2",
+            0
+          ],
+          [
+            0,
+            "1/2",
+            "1/2"
+          ],
+          [
+            "1/2",
+            0,
+            1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 81,
+      "unit": "II",
+      "topic": "Inversa por adjunta y cofactores",
+      "source_page": 18,
+      "statement": "Calcular det(A), menores, cofactores, adjunta e inversa; verificar coherencia.",
+      "solver": "inverse_adjugate",
+      "payload": {
+        "A": [
+          [
+            2,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            2,
+            1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 82,
+      "unit": "II",
+      "topic": "Inversa por adjunta y cofactores",
+      "source_page": 18,
+      "statement": "Calcular det(A), menores, cofactores, adjunta e inversa; verificar coherencia.",
+      "solver": "inverse_adjugate",
+      "payload": {
+        "A": [
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 83,
+      "unit": "II",
+      "topic": "Inversa por adjunta y cofactores",
+      "source_page": 18,
+      "statement": "Calcular det(A), menores, cofactores, adjunta e inversa; verificar coherencia.",
+      "solver": "inverse_adjugate",
+      "payload": {
+        "A": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            3,
+            0,
+            -4
+          ],
+          [
+            1,
+            2,
+            5
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 84,
+      "unit": "II",
+      "topic": "Inversa por adjunta y cofactores",
+      "source_page": 18,
+      "statement": "Calcular det(A), menores, cofactores, adjunta e inversa; verificar coherencia.",
+      "solver": "inverse_adjugate",
+      "payload": {
+        "A": [
+          [
+            2,
+            1,
+            -1
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            -1,
+            1,
+            2
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 85,
+      "unit": "II",
+      "topic": "Inversa por adjunta y cofactores",
+      "source_page": 19,
+      "statement": "Calcular det(A), menores, cofactores, adjunta e inversa; verificar coherencia.",
+      "solver": "inverse_adjugate",
+      "payload": {
+        "A": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            3,
+            1,
+            2
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 86,
+      "unit": "II",
+      "topic": "Inversa por Gauss-Jordan (matrices 5x5)",
+      "source_page": 19,
+      "statement": "Calcular determinante, decidir invertibilidad, hallar inversa por Gauss-Jordan y verificar AA^-1=I.",
+      "solver": "inverse_gauss_jordan",
+      "payload": {
+        "A": [
+          [
+            1,
+            0,
+            1,
+            2,
+            1
+          ],
+          [
+            2,
+            1,
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            1,
+            2
+          ],
+          [
+            1,
+            0,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 87,
+      "unit": "II",
+      "topic": "Inversa por Gauss-Jordan (matrices 5x5)",
+      "source_page": 19,
+      "statement": "Calcular determinante, decidir invertibilidad, hallar inversa por Gauss-Jordan y verificar AA^-1=I.",
+      "solver": "inverse_gauss_jordan",
+      "payload": {
+        "A": [
+          [
+            1,
+            1,
+            2,
+            2,
+            1
+          ],
+          [
+            2,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            2,
+            0,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 88,
+      "unit": "II",
+      "topic": "Inversa por Gauss-Jordan (matrices 5x5)",
+      "source_page": 19,
+      "statement": "Calcular determinante, decidir invertibilidad, hallar inversa por Gauss-Jordan y verificar AA^-1=I.",
+      "solver": "inverse_gauss_jordan",
+      "payload": {
+        "A": [
+          [
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            0
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 89,
+      "unit": "II",
+      "topic": "Inversa por Gauss-Jordan (matrices 5x5)",
+      "source_page": 19,
+      "statement": "Calcular determinante, decidir invertibilidad, hallar inversa por Gauss-Jordan y verificar AA^-1=I.",
+      "solver": "inverse_gauss_jordan",
+      "payload": {
+        "A": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            2,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            1,
+            3
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 90,
+      "unit": "II",
+      "topic": "Regla de Cramer",
+      "source_page": 20,
+      "statement": "Resolver el sistema por Cramer; conservar fracciones si no son enteros.",
+      "solver": "cramer",
+      "payload": {
+        "A": [
+          [
+            3,
+            -4
+          ],
+          [
+            -2,
+            3
+          ]
+        ],
+        "b": [
+          15,
+          -12
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 91,
+      "unit": "II",
+      "topic": "Regla de Cramer",
+      "source_page": 20,
+      "statement": "Resolver el sistema por Cramer; conservar fracciones si no son enteros.",
+      "solver": "cramer",
+      "payload": {
+        "A": [
+          [
+            5,
+            -3
+          ],
+          [
+            2,
+            -7
+          ]
+        ],
+        "b": [
+          -19,
+          -25
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 92,
+      "unit": "II",
+      "topic": "Regla de Cramer",
+      "source_page": 20,
+      "statement": "Resolver el sistema por Cramer; conservar fracciones si no son enteros.",
+      "solver": "cramer",
+      "payload": {
+        "A": [
+          [
+            2,
+            -4
+          ],
+          [
+            4,
+            12
+          ]
+        ],
+        "b": [
+          5,
+          15
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 93,
+      "unit": "II",
+      "topic": "Regla de Cramer",
+      "source_page": 20,
+      "statement": "Resolver el sistema por Cramer; conservar fracciones si no son enteros.",
+      "solver": "cramer",
+      "payload": {
+        "A": [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            3,
+            -2,
+            -3
+          ],
+          [
+            8,
+            2,
+            5
+          ]
+        ],
+        "b": [
+          6,
+          5,
+          11
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 94,
+      "unit": "II",
+      "topic": "Regla de Cramer",
+      "source_page": 20,
+      "statement": "Resolver el sistema por Cramer; conservar fracciones si no son enteros.",
+      "solver": "cramer",
+      "payload": {
+        "A": [
+          [
+            2,
+            2,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            -1,
+            1,
+            3
+          ]
+        ],
+        "b": [
+          7,
+          0,
+          1
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 95,
+      "unit": "II",
+      "topic": "Regla de Cramer",
+      "source_page": 20,
+      "statement": "Resolver el sistema por Cramer; conservar fracciones si no son enteros.",
+      "solver": "cramer",
+      "payload": {
+        "A": [
+          [
+            -5,
+            8,
+            10
+          ],
+          [
+            1,
+            -7,
+            0
+          ],
+          [
+            10,
+            10,
+            6
+          ]
+        ],
+        "b": [
+          -8,
+          -2,
+          9
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 96,
+      "unit": "II",
+      "topic": "Factorización LU",
+      "source_page": 21,
+      "statement": "Resolver Ly=b y luego Ux=y; comprobar LU=A.",
+      "solver": "lu_solve",
+      "payload": {
+        "A": [
+          [
+            2,
+            -6,
+            4
+          ],
+          [
+            -4,
+            8,
+            0
+          ],
+          [
+            0,
+            -4,
+            6
+          ]
+        ],
+        "b": [
+          2,
+          -4,
+          6
+        ],
+        "L": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            -2,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ],
+        "U": [
+          [
+            2,
+            -6,
+            4
+          ],
+          [
+            0,
+            -4,
+            8
+          ],
+          [
+            0,
+            0,
+            -2
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 97,
+      "unit": "II",
+      "topic": "Factorización LU",
+      "source_page": 21,
+      "statement": "Resolver Ly=b y luego Ux=y; comprobar LU=A.",
+      "solver": "lu_solve",
+      "payload": {
+        "A": [
+          [
+            3,
+            -7,
+            -2
+          ],
+          [
+            -3,
+            5,
+            1
+          ],
+          [
+            6,
+            -4,
+            0
+          ]
+        ],
+        "b": [
+          -7,
+          5,
+          2
+        ],
+        "L": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            -1,
+            1,
+            0
+          ],
+          [
+            2,
+            -5,
+            1
+          ]
+        ],
+        "U": [
+          [
+            3,
+            -7,
+            -2
+          ],
+          [
+            0,
+            -2,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 98,
+      "unit": "II",
+      "topic": "Factorización LU",
+      "source_page": 21,
+      "statement": "Resolver Ly=b y luego Ux=y; comprobar LU=A.",
+      "solver": "lu_solve",
+      "payload": {
+        "A": [
+          [
+            1,
+            -1,
+            2
+          ],
+          [
+            1,
+            -3,
+            1
+          ],
+          [
+            3,
+            7,
+            5
+          ]
+        ],
+        "b": [
+          0,
+          -5,
+          7
+        ],
+        "L": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            3,
+            -5,
+            1
+          ]
+        ],
+        "U": [
+          [
+            1,
+            -1,
+            2
+          ],
+          [
+            0,
+            -2,
+            -1
+          ],
+          [
+            0,
+            0,
+            -6
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 99,
+      "unit": "II",
+      "topic": "Factorización LU",
+      "source_page": 21,
+      "statement": "Resolver Ly=b y luego Ux=y; comprobar LU=A.",
+      "solver": "lu_solve",
+      "payload": {
+        "A": [
+          [
+            2,
+            -4,
+            2
+          ],
+          [
+            -4,
+            5,
+            2
+          ],
+          [
+            6,
+            -9,
+            1
+          ]
+        ],
+        "b": [
+          6,
+          0,
+          6
+        ],
+        "L": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            -2,
+            1,
+            0
+          ],
+          [
+            3,
+            -1,
+            1
+          ]
+        ],
+        "U": [
+          [
+            2,
+            -4,
+            2
+          ],
+          [
+            0,
+            -3,
+            6
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 100,
+      "unit": "II",
+      "topic": "Factorización LU",
+      "source_page": 21,
+      "statement": "Resolver Ly=b y luego Ux=y; comprobar LU=A.",
+      "solver": "lu_solve",
+      "payload": {
+        "A": [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            4,
+            3,
+            3
+          ],
+          [
+            8,
+            7,
+            9
+          ]
+        ],
+        "b": [
+          4,
+          10,
+          24
+        ],
+        "L": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            0
+          ],
+          [
+            4,
+            3,
+            1
+          ]
+        ],
+        "U": [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ]
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 101,
+      "unit": "IV",
+      "topic": "Notación posicional y conversión de bases",
+      "source_page": 22,
+      "statement": "Expresar como suma de potencias de la base; convertir binarios a decimal e identificar valor posicional decimal.",
+      "solver": "positional_notation",
+      "payload": {
+        "binary": "1101011"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 102,
+      "unit": "IV",
+      "topic": "Notación posicional y conversión de bases",
+      "source_page": 22,
+      "statement": "Expresar como suma de potencias de la base; convertir binarios a decimal e identificar valor posicional decimal.",
+      "solver": "positional_notation",
+      "payload": {
+        "binary": "1011100"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 103,
+      "unit": "IV",
+      "topic": "Notación posicional y conversión de bases",
+      "source_page": 22,
+      "statement": "Expresar como suma de potencias de la base; convertir binarios a decimal e identificar valor posicional decimal.",
+      "solver": "positional_notation",
+      "payload": {
+        "binary": "1111111",
+        "decimal": 57203
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 104,
+      "unit": "IV",
+      "topic": "Notación posicional y conversión de bases",
+      "source_page": 22,
+      "statement": "Expresar como suma de potencias de la base; convertir binarios a decimal e identificar valor posicional decimal.",
+      "solver": "positional_notation",
+      "payload": {
+        "decimal": 34518,
+        "decimal_b": 92406
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 105,
+      "unit": "IV",
+      "topic": "Notación posicional y conversión de bases",
+      "source_page": 22,
+      "statement": "Expresar como suma de potencias de la base; convertir binarios a decimal e identificar valor posicional decimal.",
+      "solver": "positional_notation",
+      "payload": {
+        "decimal": 61782,
+        "decimal_b": 20145
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 106,
+      "unit": "IV",
+      "topic": "Aproximación diferencial",
+      "source_page": 22,
+      "statement": "f(x)=x^3, x=2.5, Δx=0.01; calcular df=f'(x)dx, cambio exacto y comparar.",
+      "solver": "differential_error",
+      "payload": {
+        "function": "x**3",
+        "x": 2.5,
+        "dx": 0.01,
+        "derivative": "3*x**2",
+        "exact_delta_expression": "f(x+dx)-f(x)"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 107,
+      "unit": "IV",
+      "topic": "Error verdadero y relativo porcentual",
+      "source_page": 23,
+      "statement": "Mediciones: puente 9999 cm (verdadero 10000 cm); remache 9 cm (verdadero 10 cm). Calcular Et y εt.",
+      "solver": "true_error",
+      "payload": {
+        "measurements": [
+          {            "name": "puente",
+            "measured": 9999,
+            "true": 10000,
+            "unit": "cm"
+          },
+          {
+            "name": "remache",
+            "measured": 9,
+            "true": 10,
+            "unit": "cm"
+          }
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 108,
+      "unit": "IV",
+      "topic": "Serie de Maclaurin y errores",
+      "source_page": 23,
+      "statement": "Aproximar e^0.5 por serie de Maclaurin término a término; valor verdadero 1.648721; detener cuando εa < εs=0.05%.",
+      "solver": "maclaurin_exp",
+      "payload": {
+        "x": 0.5,
+        "true_value": 1.648721,
+        "tolerance_percent": 0.05,
+        "series": "sum(x**n/n!, n=0..N)",
+        "track": [
+          "true_relative_percent_error",
+          "approx_relative_percent_error"
+        ]
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 109,
+      "unit": "IV",
+      "topic": "Método de Bisección",
+      "source_page": 23,
+      "statement": "Verificar continuidad y cambio de signo; tabla xl,xu,xr,f(xl),f(xu),f(xr),εa; detener εa<εs.",
+      "solver": "bisection",
+      "payload": {
+        "function": "x**3 - 2*x - 5",
+        "a": 2,
+        "b": 3,
+        "tolerance_percent": 0.01,
+        "max_iterations": 100,
+        "round_decimals": 6,
+        "error_formula": "abs((xr_new-xr_old)/xr_new)*100"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 110,
+      "unit": "IV",
+      "topic": "Método de Bisección",
+      "source_page": 23,
+      "statement": "Verificar continuidad y cambio de signo; tabla xl,xu,xr,f(xl),f(xu),f(xr),εa; detener εa<εs.",
+      "solver": "bisection",
+      "payload": {
+        "function": "x**3 + x - 1",
+        "a": 0,
+        "b": 1,
+        "tolerance_percent": 0.01,
+        "max_iterations": 100,
+        "round_decimals": 6,
+        "error_formula": "abs((xr_new-xr_old)/xr_new)*100"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 111,
+      "unit": "IV",
+      "topic": "Método de Bisección",
+      "source_page": 23,
+      "statement": "Verificar continuidad y cambio de signo; tabla xl,xu,xr,f(xl),f(xu),f(xr),εa; detener εa<εs.",
+      "solver": "bisection",
+      "payload": {
+        "function": "exp(x) - 3*x",
+        "a": 0,
+        "b": 1,
+        "tolerance_percent": 0.01,
+        "max_iterations": 100,
+        "round_decimals": 6,
+        "error_formula": "abs((xr_new-xr_old)/xr_new)*100"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 112,
+      "unit": "IV",
+      "topic": "Método de Bisección",
+      "source_page": 23,
+      "statement": "Verificar continuidad y cambio de signo; tabla xl,xu,xr,f(xl),f(xu),f(xr),εa; detener εa<εs.",
+      "solver": "bisection",
+      "payload": {
+        "function": "x**4 - x - 10",
+        "a": 1,
+        "b": 2,
+        "tolerance_percent": 0.01,
+        "max_iterations": 100,
+        "round_decimals": 6,
+        "error_formula": "abs((xr_new-xr_old)/xr_new)*100"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 113,
+      "unit": "IV",
+      "topic": "Método de Bisección",
+      "source_page": 23,
+      "statement": "Realizar 5 iteraciones para f(x)=x^3−4x−1 en [2,3], εs=0.01%; decidir si se cumple.",
+      "solver": "bisection",
+      "payload": {
+        "function": "x**3 - 4*x - 1",
+        "a": 2,
+        "b": 3,
+        "tolerance_percent": 0.01,
+        "max_iterations": 5,
+        "fixed_iterations": 5,
+        "round_decimals": 6
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 114,
+      "unit": "IV",
+      "topic": "Método de Bisección",
+      "source_page": 24,
+      "statement": "Verificar continuidad y cambio de signo; incluir signo de f(xl)f(xr); máximo 6 iteraciones; detener εa<1.5%.",
+      "solver": "bisection",
+      "payload": {
+        "function": "x**3-x-2",
+        "a": 1,
+        "b": 2,
+        "tolerance_percent": 1.5,
+        "max_iterations": 6,
+        "round_decimals": 6,
+        "include_product_sign": true
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 115,
+      "unit": "IV",
+      "topic": "Método de Bisección",
+      "source_page": 24,
+      "statement": "Verificar continuidad y cambio de signo; incluir signo de f(xl)f(xr); máximo 6 iteraciones; detener εa<1.5%.",
+      "solver": "bisection",
+      "payload": {
+        "function": "x**4-5*x**2+4",
+        "a": 0.6,
+        "b": 1.2,
+        "tolerance_percent": 1.5,
+        "max_iterations": 6,
+        "round_decimals": 6,
+        "include_product_sign": true
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 116,
+      "unit": "IV",
+      "topic": "Método de Bisección",
+      "source_page": 24,
+      "statement": "Verificar continuidad y cambio de signo; incluir signo de f(xl)f(xr); máximo 6 iteraciones; detener εa<1.5%.",
+      "solver": "bisection",
+      "payload": {
+        "function": "x**3+4*x**2-10",
+        "a": 1,
+        "b": 2,
+        "tolerance_percent": 1.5,
+        "max_iterations": 6,
+        "round_decimals": 6,
+        "include_product_sign": true
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 117,
+      "unit": "IV",
+      "topic": "Método de Newton-Raphson",
+      "source_page": 24,
+      "statement": "Aplicar x(i+1)=xi−f(xi)/f'(xi); verificar derivada no nula; tabla de iteraciones y error relativo aproximado.",
+      "solver": "newton_raphson",
+      "payload": {
+        "function": "x**3 - x - 2",
+        "initial_guess": 1.5,
+        "tolerance_percent": 0.01,
+        "max_iterations": null,
+        "fixed_iterations": null,
+        "derivative_required": true,
+        "round_decimals": 6,
+        "internal_precision_decimals": "6-8",
+        "trigonometric_units": "radians"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 118,
+      "unit": "IV",
+      "topic": "Método de Newton-Raphson",
+      "source_page": 24,
+      "statement": "Aplicar x(i+1)=xi−f(xi)/f'(xi); verificar derivada no nula; tabla de iteraciones y error relativo aproximado.",
+      "solver": "newton_raphson",
+      "payload": {
+        "function": "x**3 - 2*x - 5",
+        "initial_guess": 2.0,
+        "tolerance_percent": 0.01,
+        "max_iterations": null,
+        "fixed_iterations": null,
+        "derivative_required": true,
+        "round_decimals": 6,
+        "internal_precision_decimals": "6-8",
+        "trigonometric_units": "radians"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 119,
+      "unit": "IV",
+      "topic": "Método de Newton-Raphson",
+      "source_page": 24,
+      "statement": "Aplicar x(i+1)=xi−f(xi)/f'(xi); verificar derivada no nula; tabla de iteraciones y error relativo aproximado.",
+      "solver": "newton_raphson",
+      "payload": {
+        "function": "exp(-x) - x",
+        "initial_guess": 0,
+        "tolerance_percent": 0.01,
+        "max_iterations": null,
+        "fixed_iterations": null,
+        "derivative_required": true,
+        "round_decimals": 6,
+        "internal_precision_decimals": "6-8",
+        "trigonometric_units": "radians"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 120,
+      "unit": "IV",
+      "topic": "Método de Newton-Raphson",
+      "source_page": 25,
+      "statement": "Aplicar x(i+1)=xi−f(xi)/f'(xi); verificar derivada no nula; tabla de iteraciones y error relativo aproximado.",
+      "solver": "newton_raphson",
+      "payload": {
+        "function": "x**10 - 1",
+        "initial_guess": 1.1,
+        "tolerance_percent": 0.01,
+        "max_iterations": null,
+        "fixed_iterations": null,
+        "derivative_required": true,
+        "round_decimals": 6,
+        "internal_precision_decimals": "6-8",
+        "trigonometric_units": "radians"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 121,
+      "unit": "IV",
+      "topic": "Método de Newton-Raphson",
+      "source_page": 25,
+      "statement": "Aplicar x(i+1)=xi−f(xi)/f'(xi); verificar derivada no nula; tabla de iteraciones y error relativo aproximado.",
+      "solver": "newton_raphson",
+      "payload": {
+        "function": "x**5 - 4*x**4 + 5*x**3 - 6*x + 4",
+        "initial_guess": -1.25,
+        "tolerance_percent": 0.01,
+        "max_iterations": null,
+        "fixed_iterations": null,
+        "derivative_required": true,
+        "round_decimals": 6,
+        "internal_precision_decimals": "6-8",
+        "trigonometric_units": "radians"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 122,
+      "unit": "IV",
+      "topic": "Método de Newton-Raphson",
+      "source_page": 25,
+      "statement": "Aplicar x(i+1)=xi−f(xi)/f'(xi); verificar derivada no nula; tabla de iteraciones y error relativo aproximado.",
+      "solver": "newton_raphson",
+      "payload": {
+        "function": "x**3 - 2*x - 5",
+        "initial_guess": 2,
+        "tolerance_percent": 0.01,
+        "max_iterations": 3,
+        "fixed_iterations": 3,
+        "derivative_required": true,
+        "round_decimals": 6,
+        "internal_precision_decimals": "6-8",
+        "trigonometric_units": "radians"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 123,
+      "unit": "IV",
+      "topic": "Método de Newton-Raphson",
+      "source_page": 25,
+      "statement": "Aplicar x(i+1)=xi−f(xi)/f'(xi); verificar derivada no nula; tabla de iteraciones y error relativo aproximado.",
+      "solver": "newton_raphson",
+      "payload": {
+        "function": "cos(x) - x",
+        "initial_guess": 0.5,
+        "tolerance_percent": 0.001,
+        "max_iterations": null,
+        "fixed_iterations": null,
+        "derivative_required": true,
+        "round_decimals": 6,
+        "internal_precision_decimals": "6-8",
+        "trigonometric_units": "radians"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 124,
+      "unit": "IV",
+      "topic": "Método de Newton-Raphson",
+      "source_page": 25,
+      "statement": "Aplicar x(i+1)=xi−f(xi)/f'(xi); verificar derivada no nula; tabla de iteraciones y error relativo aproximado.",
+      "solver": "newton_raphson",
+      "payload": {
+        "function": "cos(x) - x",
+        "initial_guess": 1,
+        "tolerance_percent": 0.0001,
+        "max_iterations": null,
+        "fixed_iterations": null,
+        "derivative_required": true,
+        "round_decimals": 6,
+        "internal_precision_decimals": "6-8",
+        "trigonometric_units": "radians"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 125,
+      "unit": "IV",
+      "topic": "Método de Newton-Raphson",
+      "source_page": 25,
+      "statement": "Aplicar x(i+1)=xi−f(xi)/f'(xi); verificar derivada no nula; tabla de iteraciones y error relativo aproximado.",
+      "solver": "newton_raphson",
+      "payload": {
+        "function": "x**2 - 5",
+        "initial_guess": 2,
+        "tolerance_percent": 0.0001,
+        "max_iterations": null,
+        "fixed_iterations": null,
+        "derivative_required": true,
+        "round_decimals": 6,
+        "internal_precision_decimals": "6-8",
+        "trigonometric_units": "radians"
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 126,
+      "unit": "IV",
+      "topic": "Métodos iterativos: sistema 126-127",
+      "source_page": 25,
+      "statement": "Sistema común; x(0)=(0,0,0), tolerancia 5%; verificar dominancia diagonal; mostrar valores y εa por variable.",
+      "solver": "gauss_seidel",
+      "payload": {
+        "A": [
+          [
+            10,
+            2,
+            -1
+          ],
+          [
+            -3,
+            -6,
+            2
+          ],
+          [
+            1,
+            1,
+            5
+          ]
+        ],
+        "b": [
+          27,
+          -61.5,
+          -21.5
+        ],
+        "initial": [
+          0,
+          0,
+          0
+        ],
+        "tolerance_percent": 5,
+        "check_diagonal_dominance": true,
+        "stop_when_all_variables_below_tolerance": true
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 127,
+      "unit": "IV",
+      "topic": "Métodos iterativos: sistema 126-127",
+      "source_page": 26,
+      "statement": "Sistema común; x(0)=(0,0,0), tolerancia 5%; verificar dominancia diagonal; mostrar valores y εa por variable.",
+      "solver": "jacobi",
+      "payload": {
+        "A": [
+          [
+            10,
+            2,
+            -1
+          ],
+          [
+            -3,
+            -6,
+            2
+          ],
+          [
+            1,
+            1,
+            5
+          ]
+        ],
+        "b": [
+          27,
+          -61.5,
+          -21.5
+        ],
+        "initial": [
+          0,
+          0,
+          0
+        ],
+        "tolerance_percent": 5,
+        "check_diagonal_dominance": true,
+        "stop_when_all_variables_below_tolerance": true
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 128,
+      "unit": "IV",
+      "topic": "Métodos iterativos: sistema de reactores 128-129",
+      "source_page": 26,
+      "statement": "Sistema de tres reactores; x(0)=(0,0,0), tolerancia 5%; verificar dominancia diagonal.",
+      "solver": "gauss_seidel",
+      "payload": {
+        "A": [
+          [
+            15,
+            -3,
+            -1
+          ],
+          [
+            -3,
+            18,
+            -6
+          ],
+          [
+            -4,
+            -1,
+            12
+          ]
+        ],
+        "b": [
+          3800,
+          1200,
+          2350
+        ],
+        "initial": [
+          0,
+          0,
+          0
+        ],
+        "tolerance_percent": 5,
+        "variables": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "check_diagonal_dominance": true
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 129,
+      "unit": "IV",
+      "topic": "Métodos iterativos: sistema de reactores 128-129",
+      "source_page": 26,
+      "statement": "Sistema de tres reactores; x(0)=(0,0,0), tolerancia 5%; verificar dominancia diagonal.",
+      "solver": "jacobi",
+      "payload": {
+        "A": [
+          [
+            15,
+            -3,
+            -1
+          ],
+          [
+            -3,
+            18,
+            -6
+          ],
+          [
+            -4,
+            -1,
+            12
+          ]
+        ],
+        "b": [
+          3800,
+          1200,
+          2350
+        ],
+        "initial": [
+          0,
+          0,
+          0
+        ],
+        "tolerance_percent": 5,
+        "variables": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "check_diagonal_dominance": true
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 130,
+      "unit": "IV",
+      "topic": "Métodos iterativos: sistema 130-131",
+      "source_page": 26,
+      "statement": "Sistema común; x(0)=(0,0,0), tolerancia 1%; verificar dominancia diagonal.",
+      "solver": "gauss_seidel",
+      "payload": {
+        "A": [
+          [
+            4,
+            -1,
+            1
+          ],
+          [
+            4,
+            -8,
+            1
+          ],
+          [
+            -2,
+            1,
+            5
+          ]
+        ],
+        "b": [
+          7,
+          -21,
+          15
+        ],
+        "initial": [
+          0,
+          0,
+          0
+        ],
+        "tolerance_percent": 1,
+        "check_diagonal_dominance": true
+      },
+      "transcription_status": "transcribed_from_guide"
+    },
+    {
+      "id": 131,
+      "unit": "IV",
+      "topic": "Métodos iterativos: sistema 130-131",
+      "source_page": 26,
+      "statement": "Sistema común; x(0)=(0,0,0), tolerancia 1%; verificar dominancia diagonal.",
+      "solver": "jacobi",
+      "payload": {
+        "A": [
+          [
+            4,
+            -1,
+            1
+          ],
+          [
+            4,
+            -8,
+            1
+          ],
+          [
+            -2,
+            1,
+            5
+          ]
+        ],
+        "b": [
+          7,
+          -21,
+          15
+        ],
+        "initial": [
+          0,
+          0,
+          0
+        ],
+        "tolerance_percent": 1,
+        "check_diagonal_dominance": true
+      },
+      "transcription_status": "transcribed_from_guide"
+    }
+  ],
+  "completion_policy": {
+    "must_load_all_ids": true,
+    "do_not_mark_exercise_implemented_if_payload_incomplete": true,
+    "special_review_ids": [
+      12,
+      13,
+      56,
+      57,
+      64,
+      65
+    ],
+    "note": "Los 131 numerales están registrados. Los IDs de special_review_ids requieren inspección visual final del PDF antes de activar la carga automática definitiva."
+  }
+}
