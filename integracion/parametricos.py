@@ -31,7 +31,15 @@ def resolver_parametro_generado(vectores, objetivo):
         raise ValueError("No existe un valor del parámetro que haga compatible la combinación.")
     if len(soluciones) != 1:
         raise ValueError("El ejercicio produce más de un valor posible para el parámetro.")
-    valor_h = sp.simplify(soluciones[0])
+    # SymPy devuelve un diccionario cuando se resuelve una lista de
+    # ecuaciones: {h: valor}. En otras versiones/llamadas puede devolver
+    # una lista de soluciones; admitir ambas formas explícitamente.
+    if isinstance(soluciones, dict):
+        if h not in soluciones:
+            raise ValueError("No se pudo determinar el valor del parámetro h.")
+        valor_h = sp.simplify(soluciones[h])
+    else:
+        valor_h = sp.simplify(soluciones[0])
     b_final = b.subs(h, valor_h)
     coeficientes = sp.linsolve((A, b_final))
     if coeficientes is sp.EmptySet or not coeficientes:
