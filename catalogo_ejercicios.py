@@ -54,6 +54,19 @@ MODULOS_DESTINO = {
     "gauss_seidel": "iterativos",
 }
 
+ETIQUETAS_MODULOS = {
+    "entrada": "Entrada de Matriz / Sistemas lineales",
+    "matrices": "Operaciones Matriciales",
+    "matriz_vector": "Matriz por Vector",
+    "vectores": "Operaciones de Vectores",
+    "lu": "Factorización LU",
+    "posicional": "Métodos Numéricos / Notación Posicional",
+    "errores": "Métodos Numéricos / Errores Numéricos",
+    "biseccion": "Métodos Numéricos / Bisección",
+    "newton": "Métodos Numéricos / Newton-Raphson",
+    "iterativos": "Métodos Numéricos / Jacobi y Gauss-Seidel",
+}
+
 RUTA_CATALOGO = (
     Path(__file__).resolve().parent
     / "datos"
@@ -84,7 +97,7 @@ def _adaptar_compatibilidad(registro):
     item["tema"] = item.get("topic")
     item["metodo"] = item.get("solver")
     item["modulo_destino"] = MODULOS_DESTINO.get(item.get("solver"), "pendiente")
-    item["modulo_destino_label"] = item["modulo_destino"]
+    item["modulo_destino_label"] = ETIQUETAS_MODULOS.get(item["modulo_destino"], "Módulo pendiente")
     item["pagina_pdf"] = item.get("source_page")
     item["enunciado"] = item.get("statement")
     item["parametros"] = item.get("payload")
