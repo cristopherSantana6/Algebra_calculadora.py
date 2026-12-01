@@ -50,6 +50,86 @@ class TestCargaEnFormularioReal(unittest.TestCase):
                 errores.append(f"{numero}: {type(error).__name__}: {error}")
         self.assertFalse(errores, "Errores al preparar formularios reales:\n" + "\n".join(errores))
 
+    def test_ejercicios_de_matrices_lu_y_sistemas_cargan_valores_exactos(self):
+        # 79: matriz de entrada para la inversa Gauss-Jordan.
+        self.app.preparar_ejercicio_catalogo(obtener_ejercicio(79))
+        self.assertEqual(self.app.matriz_a_entries[0][0].get(), "2")
+        self.assertEqual(self.app.matriz_a_entries[2][2].get(), "0")
+
+        # 95: Cramer, A y columna b en la vista matricial.
+        self.app.preparar_ejercicio_catalogo(obtener_ejercicio(95))
+        self.assertEqual(self.app.matriz_a_entries[0][0].get(), "-5")
+        self.assertEqual(self.app.matriz_b_entries[2][0].get(), "9")
+
+        # 100: A|b y las matrices L/U auxiliares de la vista LU.
+        self.app.preparar_ejercicio_catalogo(obtener_ejercicio(100))
+        self.assertEqual(self.app.lu.entradas[0][0].get(), "2")
+        self.assertEqual(self.app.lu.entradas[2][-1].get(), "24")
+        self.assertEqual(self.app.lu.matriz_L_ejercicio[1][0], 2)
+        self.assertEqual(self.app.lu.matriz_U_ejercicio[2][2], 2)
+
+    def test_ejercicios_visuales_56_57_y_expresiones_64_65(self):
+        self.app.preparar_ejercicio_catalogo(obtener_ejercicio(56))
+        self.assertEqual(self.app.numero_variables.get(), 6)
+        self.assertEqual(self.app.matriz_entries[0][0].get(), "-1")
+        self.assertEqual(self.app.matriz_entries[0][-1].get(), "50")
+
+        self.app.preparar_ejercicio_catalogo(obtener_ejercicio(57))
+        self.assertEqual(self.app.numero_ecuaciones.get(), 4)
+        self.assertEqual(self.app.numero_variables.get(), 2)
+        self.assertEqual(self.app.matriz_entries[0][0].get(), "110")
+        self.assertEqual(self.app.matriz_entries[3][1].get(), "5")
+
+        self.app.preparar_ejercicio_catalogo(obtener_ejercicio(64))
+        self.assertEqual(self.app.operacion_matriz.get(), "(A − 5/3 B) · C")
+        self.assertEqual(self.app.matriz_c_entries[0][0].get(), "-3")
+        self.app.preparar_ejercicio_catalogo(obtener_ejercicio(65))
+        self.assertEqual(self.app.operacion_matriz.get(), "A · (B − 1/2 C)")
+        self.assertEqual(self.app.matriz_c_entries[2][1].get(), "-6")
+
+    def test_ejercicios_numericos_109_118_126_131_cargan_parametros(self):
+        self.app.preparar_ejercicio_catalogo(obtener_ejercicio(109))
+        vista_b = self.app.metodos_numericos
+        self.assertEqual(vista_b.funcion.get(), "x**3 - 2*x - 5")
+        self.assertEqual(vista_b.limite_a.get(), "2")
+        self.assertEqual(vista_b.limite_b.get(), "3")
+        self.assertEqual(vista_b.tolerancia.get(), "0.01")
+        self.assertEqual(vista_b.iteraciones.get(), "100")
+
+        self.app.preparar_ejercicio_catalogo(obtener_ejercicio(118))
+        vista_n = self.app.metodos_numericos.newton_raphson
+        self.assertEqual(vista_n.funcion.get(), "x**3 - 2*x - 5")
+        self.assertEqual(vista_n.x0.get(), "2")
+        self.assertEqual(vista_n.tolerancia.get(), "0.01")
+        self.assertEqual(vista_n.max_iteraciones.get(), "100")
+
+        self.app.preparar_ejercicio_catalogo(obtener_ejercicio(126))
+        vista_i = self.app.metodos_numericos.iterativos
+        self.assertEqual(vista_i.metodo.get(), "Gauss-Seidel")
+        self.assertEqual(vista_i.matriz_vars[0][0].get(), "10")
+        self.assertEqual(vista_i.vector_vars[0].get(), "27")
+        self.assertEqual(vista_i.tolerancia.get(), "5")
+
+        self.app.preparar_ejercicio_catalogo(obtener_ejercicio(131))
+        self.assertEqual(vista_i.metodo.get(), "Jacobi")
+        self.assertEqual(vista_i.matriz_vars[0][0].get(), "4")
+        self.assertEqual(vista_i.vector_vars[0].get(), "7")
+        self.assertEqual(vista_i.tolerancia.get(), "1")
+
+    def test_carga_invalida_no_modifica_campos_previos(self):
+        registro = obtener_ejercicio(118)
+        self.app.preparar_ejercicio_catalogo(registro)
+        vista = self.app.metodos_numericos.newton_raphson
+        antes = (vista.funcion.get(), vista.x0.get(), vista.tolerancia.get(),
+                 vista.max_iteraciones.get(), self.app.vista_actual)
+        invalido = copy.deepcopy(registro)
+        invalido["payload"].pop("initial_guess")
+        with self.assertRaises(ValueError):
+            self.app.preparar_ejercicio_catalogo(invalido)
+        despues = (vista.funcion.get(), vista.x0.get(), vista.tolerancia.get(),
+                   vista.max_iteraciones.get(), self.app.vista_actual)
+        self.assertEqual(despues, antes)
+
     def test_titulo_superior_izquierdo_abre_y_cierra_el_cargador(self):
         etiqueta = self.app.etiqueta_acceso_cargador
         self.assertEqual(etiqueta.cget("text"), "Álgebra Lineal")
