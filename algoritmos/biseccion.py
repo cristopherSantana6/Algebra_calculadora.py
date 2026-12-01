@@ -208,9 +208,10 @@ def metodo_biseccion(funcion, a, b, tolerancia, max_iteraciones):
     fb = evaluar_funcion(expresion, b)
 
     # Calcular la cantidad teórica de iteraciones necesarias.
-    # Fórmula: n = ceil(log2((b - a) / tolerancia)).
+    # La tolerancia llega en %; como referencia se usa su forma decimal:
+    # n = ceil(log2((b - a) / (tolerancia / 100))).
     ancho_inicial = b - a
-    n_teorico = max(0, math.ceil(math.log2(ancho_inicial / tolerancia)))
+    n_teorico = max(0, math.ceil(math.log2(ancho_inicial * 100 / tolerancia)))
 
     # Almacenar los datos que utilizará la interfaz para mostrar resultados.
     resultado = {
@@ -288,11 +289,13 @@ def metodo_biseccion(funcion, a, b, tolerancia, max_iteraciones):
             None if xr_anterior is None else abs(xr - xr_anterior)
         )
 
-        # Calcular el error relativo cuando se encuentra definido.
-        error_relativo = (
+        # Error relativo aproximado en %, definido desde la segunda iteración.
+        error_porcentual = (
             None if xr_anterior is None or xr == 0
-            else abs((xr - xr_anterior) / xr)
+            else abs((xr - xr_anterior) / xr) * 100
         )
+        # Signo de f(a)·f(xr): decide qué mitad conserva el cambio de signo.
+        signo = "= 0" if fr == 0 else "< 0" if (fa < 0) != (fr < 0) else "> 0"
 
         # Registrar los valores de la iteración antes de modificar el intervalo.
         resultado["tabla"].append({
@@ -305,13 +308,14 @@ def metodo_biseccion(funcion, a, b, tolerancia, max_iteraciones):
             "fr": fr,
             "eb": eb,
             "ea": error_aproximado,
-            "error_relativo": error_relativo,
+            "ea_porcentual": error_porcentual,
+            "signo": signo,
         })
 
         # Actualizar la aproximación y los resultados de la iteración.
         resultado["raiz"] = xr
         resultado["valor_funcion"] = fr
-        resultado["error"] = eb
+        resultado["error"] = error_porcentual
         resultado["iteraciones_realizadas"] = k
 
         # Criterio de parada 1: se encontró una raíz exacta.
@@ -319,8 +323,8 @@ def metodo_biseccion(funcion, a, b, tolerancia, max_iteraciones):
             resultado["estado"] = "Raíz exacta encontrada."
             break
 
-        # Criterio de parada 2: la cota del error cumple la tolerancia.
-        if eb <= tolerancia:
+        # Criterio de parada 2: el error relativo aproximado cumple εa < εs.
+        if error_porcentual is not None and error_porcentual < tolerancia:
             resultado["estado"] = "Tolerancia alcanzada correctamente."
             break
 
@@ -336,8 +340,8 @@ def metodo_biseccion(funcion, a, b, tolerancia, max_iteraciones):
     # Informar si se agotaron las iteraciones sin cumplir la tolerancia.
     if not resultado["estado"]:
         resultado["estado"] = (
-            "Se alcanzó el máximo de iteraciones sin garantizar "
-            "la tolerancia solicitada."
+            "Se alcanzó el máximo de iteraciones sin cumplir "
+            "εa < εs."
         )
 
     # Comparar la aproximación propia con la referencia de SciPy.

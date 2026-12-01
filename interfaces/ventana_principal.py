@@ -19,6 +19,7 @@ from algoritmos.eliminacion_gaussiana import (
     obtener_clasificacion,
     resolver_solucion_unica,
     verificar_solucion,
+    solucion_general,
 )
 from algoritmos.matrices import (
     multiplicar_matrices,
@@ -1061,6 +1062,11 @@ class CalculadoraAlgebraLineal:
                 fila, text=str(valor), style="MetricValue.TLabel"
             ).pack(side="right")
 
+        if datos.get("solucion_general"):
+            self._agregar_seccion_analisis(
+                resumen, "Solución general", datos["solucion_general"]
+            ).pack(fill="x", padx=0, pady=(12, 0))
+
         if datos.get("explicacion"):
             marco = self._agregar_seccion_analisis(
                 resumen, "¿Por qué?", datos["explicacion"]
@@ -1554,8 +1560,9 @@ class CalculadoraAlgebraLineal:
                 )
                 pasos.append({
                     "titulo": "Paso final — Variables libres",
-                    "ecuacion": f"Variables libres: {libres_texto}",
-                    "nota": "Las variables libres generan diferentes combinaciones que producen el mismo vector objetivo."
+                    "ecuacion": "\n".join(solucion_general(resultado["matriz"], k, "c")),
+                    "nota": "Cada valor de las variables libres da una combinación distinta; "
+                            "por ejemplo, tome las libres iguales a 0."
                 })
         else:
             veredicto = "✗ No es combinación lineal."
@@ -3753,7 +3760,13 @@ class CalculadoraAlgebraLineal:
                 ", ".join(f"x{i+1}" for i in libres)
             ))
 
+        general = ""
+        if clasificacion == "infinita":
+            general = "\n".join(solucion_general(resultado["matriz_original"], numero_variables))
+            pasos_visuales.append({"titulo": "Solución general", "ecuacion": general})
+
         datos = {
+            "solucion_general": general,
             "tipo": "Resolución de sistema Ax = b",
             "veredicto": veredicto,
             "positivo": positivo,

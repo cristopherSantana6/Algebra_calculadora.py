@@ -290,7 +290,7 @@ class VistaMetodosNumericos:
         )
 
         self.agregar_campo(
-            padre, "Tolerancia absoluta (E)", self.tolerancia
+            padre, "Tolerancia εs (%)", self.tolerancia
         )
 
         self.agregar_campo(
@@ -341,7 +341,7 @@ class VistaMetodosNumericos:
             "una raíz dentro de un intervalo [a, b].\n\n"
             "1. Ingrese una función continua.\n"
             "2. Establezca los extremos a y b.\n"
-            "3. Indique una tolerancia positiva.\n"
+            "3. Indique la tolerancia εs en %.\n"
             "4. Presione Calcular raíz.\n\n"
             "El programa mostrará el procedimiento "
             "y los errores de cada iteración."
@@ -391,6 +391,11 @@ class VistaMetodosNumericos:
 
         return f"{numero:.10g}"
 
+    @staticmethod
+    def decimales(numero):
+        """Seis decimales para la tabla de iteraciones; guion si no hay valor."""
+        return "—" if numero is None else f"{numero:.6f}"
+
     def mostrar_resultado(self, datos):
         """Muestra la raíz aproximada y el resumen del cálculo.
         Construye la tabla desplazable con las iteraciones.
@@ -413,9 +418,9 @@ class VistaMetodosNumericos:
         informacion = [
             ("Raíz aproximada", self.formato(datos["raiz"])),
             ("f(xr)", self.formato(datos["valor_funcion"])),
-            ("Cota del error", self.formato(datos["error"])),
+            ("εa final (%)", self.formato(datos["error"])),
             ("Iteraciones realizadas", str(datos["iteraciones_realizadas"])),
-            ("Iteraciones teóricas", str(datos["iteraciones_teoricas"])),
+            ("Iteraciones teóricas (Eb ≤ εs/100)", str(datos["iteraciones_teoricas"])),
             ("Referencia SciPy", self.formato(datos["comparacion_scipy"])),
             ("Diferencia absoluta", self.formato(datos["diferencia_scipy"]))
         ]
@@ -443,7 +448,7 @@ class VistaMetodosNumericos:
             text=datos["estado"],
             style=(
                 "StatusBad.TLabel"
-                if "sin garantizar" in datos["estado"].lower()
+                if "sin cumplir" in datos["estado"].lower()
                 or "impide" in datos["estado"].lower()
                 else "Status.TLabel"
             ),
@@ -465,7 +470,7 @@ class VistaMetodosNumericos:
 
         columnas = (
             "k", "a", "b", "xr",
-            "fa", "fb", "fr", "eb", "er"
+            "fa", "fb", "fr", "signo", "ea"
         )
 
         tabla = ttk.Treeview(
@@ -483,8 +488,8 @@ class VistaMetodosNumericos:
             "fa": "f(a)",
             "fb": "f(b)",
             "fr": "f(xr)",
-            "eb": "Eb",
-            "er": "Error relativo"
+            "signo": "f(a)·f(xr)",
+            "ea": "εa (%)"
         }
 
         for columna in columnas:
@@ -502,8 +507,8 @@ class VistaMetodosNumericos:
                 "fa": 100,
                 "fb": 100,
                 "fr": 110,
-                "eb": 95,
-                "er": 115
+                "signo": 80,
+                "ea": 100
             }
 
             tabla.column(
@@ -523,8 +528,8 @@ class VistaMetodosNumericos:
                     self.formato(datos["raiz"]),
                     "—", "—",
                     self.formato(datos["valor_funcion"]),
-                    self.formato(datos["error"]),
-                    "—"
+                    "= 0",
+                    self.formato(datos["error"])
                 )
             )
 
@@ -534,14 +539,9 @@ class VistaMetodosNumericos:
                 "end",
                 values=(
                     paso["k"],
-                    self.formato(paso["a"]),
-                    self.formato(paso["b"]),
-                    self.formato(paso["xr"]),
-                    self.formato(paso["fa"]),
-                    self.formato(paso["fb"]),
-                    self.formato(paso["fr"]),
-                    self.formato(paso["eb"]),
-                    self.formato(paso["error_relativo"])
+                    *(self.decimales(paso[c]) for c in ("a", "b", "xr", "fa", "fb", "fr")),
+                    paso["signo"],
+                    self.decimales(paso["ea_porcentual"])
                 )
             )
 
@@ -580,8 +580,8 @@ class VistaMetodosNumericos:
             text=(
                 "La tabla utiliza los extremos antes de "
                 "actualizar cada intervalo. "
-                "Eb = (b-a)/2. El error relativo es "
-                "— cuando no está definido."
+                "εa = |(xr nuevo − xr anterior) / xr nuevo| · 100 %; "
+                "es — en la primera iteración."
             ),
             style="CardSubtitle.TLabel",
             wraplength=500,

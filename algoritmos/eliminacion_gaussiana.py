@@ -15,6 +15,7 @@ from modulos.modulo_gauss import (  # noqa: F401
     obtener_clasificacion,
     resolver_solucion_unica,
     verificar_solucion,
+    solucion_general,
     ZERO,
 )
 from modulos.modulo_matrices import inversa_gauss_jordan  # noqa: F401

@@ -260,6 +260,45 @@ def resolver_solucion_unica(matriz_escalonada, numero_variables, pivotes):
     return solucion
 
 
+def solucion_general(matriz_aumentada, numero_variables, letra="x"):
+    """Escribe la solución general de un sistema consistente a partir de su forma escalonada reducida.
+    Devuelve una línea por variable: las básicas despejadas en función de las libres.
+    Lista vacía si el sistema es inconsistente.
+    """
+    reducida, pivotes, inconsistente, _ = gauss_jordan(matriz_aumentada, numero_variables)
+    if inconsistente:
+        return []
+    fila_de = {columna: fila for fila, columna in pivotes}
+    libres = [j for j in range(numero_variables) if j not in fila_de]
+    lineas = []
+    for j in range(numero_variables):
+        if j not in fila_de:
+            lineas.append(f"{letra}{j + 1} es libre")
+            continue
+        fila = reducida[fila_de[j]]
+        constante = fila[numero_variables]
+        expresion = formatear_fraccion(constante).replace("-", "−") if constante != 0 else ""
+        for libre in libres:
+            # Al pasar el término al otro lado de la igualdad cambia de signo.
+            coeficiente = -fila[libre]
+            if coeficiente == 0:
+                continue
+            magnitud = abs(coeficiente)
+            if magnitud == 1:
+                factor = ""
+            elif magnitud.denominator == 1:
+                factor = formatear_fraccion(magnitud)
+            else:
+                factor = f"({formatear_fraccion(magnitud)})"
+            termino = f"{factor}{letra}{libre + 1}"
+            if expresion:
+                expresion += f" {'+' if coeficiente > 0 else '−'} {termino}"
+            else:
+                expresion = termino if coeficiente > 0 else f"−{termino}"
+        lineas.append(f"{letra}{j + 1} = {expresion or '0'}")
+    return lineas
+
+
 def verificar_solucion(matriz_original, solucion):
     """Comprueba la solución sustituyéndola en el sistema original."""
     for fila in matriz_original:

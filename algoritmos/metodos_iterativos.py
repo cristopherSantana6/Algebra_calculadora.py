@@ -118,6 +118,14 @@ def _combinacion(constante, terminos):
     return " ".join(partes) if partes else "0"
 
 
+def _error_relativo(nuevo, anterior):
+    """εa = |(nuevo − anterior) / nuevo| · 100 %. Sin cambio es 0; si nuevo = 0 no está definido."""
+    cambio = abs(nuevo - anterior)
+    if cambio <= 1e-15:
+        return 0.0
+    return math.inf if nuevo == 0 else cambio / abs(nuevo) * 100
+
+
 def generar_despejes(A, b, metodo="jacobi", x0=None):
     """
     Despeja la incógnita i de la ecuación i:
@@ -177,7 +185,7 @@ def resolver_iterativos(
     """
     Resuelve Ax=b mediante Jacobi o Gauss-Seidel.
 
-    Criterio de parada: max_i |x_i^(k+1)-x_i^k| <= tolerancia.
+    Criterio de parada: todas las variables cumplen εa < tolerancia (εs en %).
     También registra el residuo infinito ||Ax-b||_infinito en cada paso.
     """
     A, b, anterior = preparar_sistema(
@@ -211,6 +219,7 @@ def resolver_iterativos(
         "iteracion": 0,
         "aproximacion": anterior.copy(),
         "error": None,
+        "errores": None,
         "residuo": _residuo_infinito(A, b, anterior),
     }]
     convergio = False
@@ -244,22 +253,24 @@ def resolver_iterativos(
                 "El cálculo produjo valores no finitos. El método puede estar divergiendo."
             )
 
-        error = max(abs(nuevo[i] - anterior[i]) for i in range(n))
+        errores = [_error_relativo(nuevo[i], anterior[i]) for i in range(n)]
+        error = max(errores)
         residuo = _residuo_infinito(A, b, nuevo)
         historial.append({
             "iteracion": k,
             "aproximacion": nuevo.copy(),
             "error": error,
+            "errores": errores,
             "residuo": residuo,
         })
         anterior = nuevo
 
-        if error <= tolerancia:
+        if error < tolerancia:
             convergio = True
             break
 
     if convergio:
-        estado = "Convergencia alcanzada: el cambio máximo es menor o igual que la tolerancia."
+        estado = "Convergencia alcanzada: todas las variables cumplen εa < εs."
     else:
         estado = (
             "No se alcanzó la tolerancia dentro del máximo de iteraciones. "

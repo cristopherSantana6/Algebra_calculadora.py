@@ -32,7 +32,7 @@ class VistaIterativos:
 
         self.dimension = tk.IntVar(master=self.app.root, value=3)
         self.metodo = tk.StringVar(master=self.app.root, value="Jacobi")
-        self.tolerancia = tk.StringVar(master=self.app.root, value="0.000001")
+        self.tolerancia = tk.StringVar(master=self.app.root, value="0.0001")
         self.max_iteraciones = tk.StringVar(master=self.app.root, value="100")
         self.matriz_vars = []
         self.vector_vars = []
@@ -125,7 +125,7 @@ class VistaIterativos:
         parametros.columnconfigure(1, weight=1)
 
         ttk.Label(
-            parametros, text="Tolerancia",
+            parametros, text="Tolerancia εs (%)",
             style="CardSubtitle.TLabel"
         ).grid(row=0, column=0, sticky="w", padx=(0, 6))
         ttk.Label(
@@ -269,6 +269,13 @@ class VistaIterativos:
             return "—"
         return f"{valor:.10g}"
 
+    @staticmethod
+    def _decimales(valor):
+        """Seis decimales, como pide el curso; guion si el valor no está definido."""
+        if valor is None or valor == float("inf"):
+            return "—"
+        return f"{valor:.6f}"
+
     def _limpiar_resultado(self):
         for widget in self.panel_resultado.winfo_children():
             widget.destroy()
@@ -304,7 +311,8 @@ class VistaIterativos:
         ).pack(anchor="w", pady=(24, 6))
         ttk.Label(
             self.panel_resultado,
-            text="max |xᵢ⁽ᵏ⁺¹⁾ − xᵢ⁽ᵏ⁾| ≤ tolerancia",
+            text="εa = |(xᵢ nuevo − xᵢ anterior) / xᵢ nuevo| · 100 % < εs en todas las variables",
+            wraplength=560,
             style="Operation.TLabel"
         ).pack(anchor="w")
 
@@ -355,9 +363,9 @@ class VistaIterativos:
                 self._formato(v) for v in datos["solucion"]
             ) + "]"),
             ("Iteraciones realizadas", str(datos["iteraciones"])),
-            ("Error máximo final", self._formato(datos["error"])),
+            ("Mayor εa final (%)", self._decimales(datos["error"])),
             ("Residuo ||Ax-b||∞", self._formato(datos["residuo"])),
-            ("Tolerancia", self._formato(datos["tolerancia"])),
+            ("Tolerancia εs (%)", self._formato(datos["tolerancia"])),
         )
         for etiqueta, valor in columnas:
             fila = ttk.Frame(resumen, style="Card.TFrame")
@@ -436,38 +444,37 @@ class VistaIterativos:
         contenedor = ttk.Frame(pestana, style="Card.TFrame")
         contenedor.pack(fill="both", expand=True)
 
-        columnas_tabla = ("k", "aproximacion", "error", "residuo")
+        n = len(datos["solucion"])
+        # Una columna por variable y otra por su error relativo aproximado.
+        nombres_x = [f"x{i + 1}" for i in range(n)]
+        nombres_e = [f"ea{i + 1}" for i in range(n)]
+        columnas_tabla = ("k", *nombres_x, *nombres_e, "residuo")
         tabla = ttk.Treeview(
             contenedor, columns=columnas_tabla,
             show="headings", height=10
         )
-        encabezados = {
-            "k": "Iteración",
-            "aproximacion": "Vector x⁽ᵏ⁾",
-            "error": "Error máximo",
-            "residuo": "Residuo ∞",
-        }
-        anchos = {"k": 70, "aproximacion": 245, "error": 115, "residuo": 115}
+        encabezados = {"k": "k", "residuo": "Residuo ∞"}
+        encabezados.update({c: c for c in nombres_x})
+        encabezados.update({c: f"εa x{i + 1} (%)" for i, c in enumerate(nombres_e)})
         for col in columnas_tabla:
             tabla.heading(col, text=encabezados[col])
-            tabla.column(
-                col, width=anchos[col],
-                anchor="center", stretch=True
-            )
+            ancho = 40 if col == "k" else 105
+            tabla.column(col, width=ancho, minwidth=ancho, anchor="center", stretch=True)
 
         for paso in datos["historial"]:
-            aproximacion = "[" + ", ".join(
-                self._formato(v) for v in paso["aproximacion"]
-            ) + "]"
+            errores = paso["errores"] or [None] * n
             tabla.insert(
                 "", "end",
                 values=(
                     paso["iteracion"],
-                    aproximacion,
-                    self._formato(paso["error"]),
-                    self._formato(paso["residuo"]),
+                    *(self._decimales(v) for v in paso["aproximacion"]),
+                    *(self._decimales(e) for e in errores),
+                    self._decimales(paso["residuo"]),
                 )
             )
+
+        barra_x = ttk.Scrollbar(pestana, orient="horizontal", command=tabla.xview)
+        tabla.configure(xscrollcommand=barra_x.set)
 
         barra = ttk.Scrollbar(
             contenedor, orient="vertical", command=tabla.yview
@@ -475,11 +482,12 @@ class VistaIterativos:
         tabla.configure(yscrollcommand=barra.set)
         tabla.pack(side="left", fill="both", expand=True)
         barra.pack(side="right", fill="y")
+        barra_x.pack(fill="x")
 
         ttk.Label(
             pestana,
             text=(
-                "El error máximo mide el cambio entre dos aproximaciones consecutivas. "
+                "εa es el error relativo aproximado de cada variable entre dos iteraciones. "
                 "El residuo mide cuánto se aleja la aproximación de satisfacer Ax = b."
             ),
             style="CardSubtitle.TLabel",
@@ -490,7 +498,7 @@ class VistaIterativos:
     def restablecer(self):
         self.dimension.set(3)
         self.metodo.set("Jacobi")
-        self.tolerancia.set("0.000001")
+        self.tolerancia.set("0.0001")
         self.max_iteraciones.set("100")
         self.matriz_vars = []
         self.vector_vars = []
