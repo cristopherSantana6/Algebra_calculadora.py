@@ -19,6 +19,9 @@ from decimal import (
 )
 
 import numpy as np
+import sympy as sp
+
+from algoritmos.biseccion import X, convertir_funcion, evaluar_funcion
 
 
 def validar_real(valor, nombre="Valor"):
@@ -87,6 +90,45 @@ def calcular_errores(valor_verdadero, valor_aproximado):
     }
 
 
+def calcular_maclaurin(x, tolerancia, max_terminos=50):
+    """Aproxima e^x sumando un término de Maclaurin a la vez hasta que εa < εs (en %).
+    Devuelve una fila por término con el valor, εt y εa.
+    """
+    x = validar_real(x, "Valor de x")
+    tolerancia = validar_real(tolerancia, "Tolerancia εs")
+    if tolerancia <= 0:
+        raise ValueError("La tolerancia εs debe ser mayor que cero.")
+    if abs(x) > 50:
+        raise ValueError("Use un valor de x entre -50 y 50.")
+
+    verdadero = math.exp(x)
+    suma, termino, anterior, filas = 0.0, 1.0, None, []
+    cumple = False
+    for n in range(1, max_terminos + 1):
+        suma += termino
+        ea = None if anterior is None or suma == 0 else abs((suma - anterior) / suma) * 100
+        filas.append({
+            "terminos": n, "valor": suma,
+            "et": abs((verdadero - suma) / verdadero) * 100, "ea": ea,
+        })
+        if ea is not None and ea < tolerancia:
+            cumple = True
+            break
+        anterior = suma
+        # El término siguiente es el actual por x/n, es decir x^n / n!.
+        termino *= x / n
+
+    return {
+        "x": x, "tolerancia": tolerancia, "valor_verdadero": verdadero,
+        "filas": filas, "cumple": cumple,
+        "explicacion": (
+            "eˣ = 1 + x + x²/2! + x³/3! + ... Cada término agregado reduce el error de "
+            "truncamiento. εt compara con el valor verdadero y εa con la aproximación anterior; "
+            "se detiene cuando εa < εs."
+        ),
+    }
+
+
 # ------------------------------------------------------
 # 2. PROPAGACIÓN DEL ERROR
 # ------------------------------------------------------
@@ -105,7 +147,7 @@ def derivada_propagacion(x):
     return math.cos(x) + 2 * x
 
 
-def calcular_propagacion(x, delta_x):
+def calcular_propagacion(x, delta_x, funcion=None):
     """Estima el cambio en f(x) producido por una perturbación.
     Compara la derivada analítica, la numérica y el cambio real.
     Devuelve los cálculos y las diferencias obtenidas.
@@ -127,18 +169,33 @@ def calcular_propagacion(x, delta_x):
             "La perturbación produce un valor no finito."
         )
 
-    fx = funcion_propagacion(x)
-    fx_perturbada = funcion_propagacion(x_perturbado)
+    if funcion and str(funcion).strip():
+        # Función escrita por el usuario; SymPy obtiene su derivada.
+        expresion = convertir_funcion(str(funcion))
+        derivada = sp.diff(expresion, X)
+        texto_funcion, texto_derivada = str(expresion), str(derivada)
 
-    # Derivada analítica de la función propuesta.
-    derivada_exacta = derivada_propagacion(x)
+        def f(valor):
+            return evaluar_funcion(expresion, valor)
+
+        def df(valor):
+            return evaluar_funcion(derivada, valor)
+    else:
+        f, df = funcion_propagacion, derivada_propagacion
+        texto_funcion, texto_derivada = "sin(x) + x**2", "cos(x) + 2*x"
+
+    fx = f(x)
+    fx_perturbada = f(x_perturbado)
+
+    # Derivada analítica de la función.
+    derivada_exacta = df(x)
 
     # Derivada numérica mediante diferencia central.
     h = 1e-5 * max(1.0, abs(x))
 
     derivada_numerica = (
-        funcion_propagacion(x + h)
-        - funcion_propagacion(x - h)
+        f(x + h)
+        - f(x - h)
     ) / (2 * h)
 
     # Aproximación de primer orden: Δy ≈ f'(x) · Δx.
@@ -168,8 +225,8 @@ def calcular_propagacion(x, delta_x):
         )
 
     return {
-        "funcion": "sin(x) + x**2",
-        "derivada": "cos(x) + 2*x",
+        "funcion": texto_funcion,
+        "derivada": texto_derivada,
         "x": x,
         "delta_x": delta_x,
         "fx": fx,

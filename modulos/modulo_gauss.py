@@ -7,9 +7,10 @@ Elaborado por: Patricia del Carmen Oquist Talavera y Rafael Antonio Arauz Navarr
 """
 
 
+import re
 from fractions import Fraction
 
-from utilidades.fracciones import formatear_fraccion
+from utilidades.fracciones import formatear_fraccion, leer_fraccion
 from utilidades.formato import formatear_operacion_eliminacion
 
 
@@ -297,6 +298,56 @@ def solucion_general(matriz_aumentada, numero_variables, letra="x"):
                 expresion = termino if coeficiente > 0 else f"−{termino}"
         lineas.append(f"{letra}{j + 1} = {expresion or '0'}")
     return lineas
+
+
+def separar_h(texto):
+    """Separa una entrada como "h", "-2h" o "h+3" en (constante, coeficiente de h)."""
+    limpio = str(texto).replace(" ", "").replace("*", "").lower()
+    terminos = re.findall(r"[+-]?[^+-]+", limpio)
+    if not terminos or "".join(terminos) != limpio:
+        raise ValueError(f"'{texto}' no es una entrada válida. Ejemplos: 3, h, -2h, h+1.")
+    constante, coeficiente = ZERO, ZERO
+    for termino in terminos:
+        if termino.endswith("h"):
+            factor = termino[:-1]
+            factor = factor + "1" if factor in ("", "+", "-") else factor
+            coeficiente += leer_fraccion(factor)
+        else:
+            constante += leer_fraccion(termino)
+    return constante, coeficiente
+
+
+def valores_de_h(matriz_a, vector_b):
+    """Halla los h que hacen consistente A·c = b(h), con b dado como pares (constante, coeficiente de h).
+    Las operaciones de fila solo dependen de A, así que se reducen [A | constantes] y [A | coeficientes].
+    """
+    k = len(matriz_a[0])
+    constantes = gauss_jordan([f + [b[0]] for f, b in zip(matriz_a, vector_b)], k)[0]
+    coeficientes = gauss_jordan([f + [b[1]] for f, b in zip(matriz_a, vector_b)], k)[0]
+
+    condiciones, valores, imposible = [], set(), False
+    for fila_c, fila_h in zip(constantes, coeficientes):
+        if any(fila_c[:k]):
+            continue
+        # Fila 0 ... 0 | c + d·h: el sistema solo es consistente si c + d·h = 0.
+        c, d = fila_c[k], fila_h[k]
+        if c == 0 and d == 0:
+            continue
+        condiciones.append((c, d))
+        if d == 0:
+            imposible = True
+        else:
+            valores.add(-c / d)
+
+    if imposible or len(valores) > 1:
+        estado, h = "ninguno", None
+    elif valores:
+        estado, h = "unico", valores.pop()
+    else:
+        estado, h = "todos", None
+    # Matriz para mostrar: [A reducida | término constante | coeficiente de h].
+    reducida = [fila_c + [fila_h[k]] for fila_c, fila_h in zip(constantes, coeficientes)]
+    return {"estado": estado, "h": h, "condiciones": condiciones, "reducida": reducida}
 
 
 def verificar_solucion(matriz_original, solucion):

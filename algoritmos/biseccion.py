@@ -9,6 +9,7 @@ Elaborado por: Patricia del Carmen Oquist Talavera y Rafael Antonio Arauz Navarr
 import ast
 import math
 import operator
+import re
 
 import sympy as sp
 from sympy.calculus.util import continuous_domain
@@ -26,6 +27,7 @@ FUNCIONES = {
     "exp": sp.exp,
     "log": sp.log,
     "sqrt": sp.sqrt,
+    "ln": sp.log,
     "abs": sp.Abs,
 }
 
@@ -34,6 +36,7 @@ CONSTANTES = {
     "x": X,
     "pi": sp.pi,
     "e": sp.E,
+    "E": sp.E,
 }
 
 # Operaciones aritméticas permitidas al interpretar una expresión.
@@ -44,6 +47,17 @@ OPERACIONES = {
     ast.Div: operator.truediv,
     ast.Pow: operator.pow,
 }
+
+
+def normalizar_sintaxis(texto):
+    """Acepta ^ como potencia y la multiplicación implícita: 2x, 3x^2, 2(x+1), (x+1)(x-1)."""
+    texto = texto.replace("^", "**")
+    # Número seguido de letra o paréntesis; se respeta la notación científica (1e-3).
+    texto = re.sub(r"(?<![A-Za-z_\d.])(\d+(?:\.\d+)?)(?![\d.]|[eE][+-]?\d)\s*(?=[A-Za-z(])", r"\1*", texto)
+    # Paréntesis que cierra seguido de otro factor.
+    texto = re.sub(r"\)\s*(?=[A-Za-z0-9(])", ")*", texto)
+    # La variable seguida de paréntesis: x(x+1).
+    return re.sub(r"(?<![A-Za-z_])x\s*(?=\()", "x*", texto)
 
 
 def convertir_funcion(texto):
@@ -61,7 +75,7 @@ def convertir_funcion(texto):
 
     # Analizar la estructura de la expresión mediante AST.
     try:
-        arbol = ast.parse(texto, mode="eval")
+        arbol = ast.parse(normalizar_sintaxis(texto).strip(), mode="eval")
     except SyntaxError:
         raise ValueError("La función está mal escrita.") from None
 

@@ -24,7 +24,7 @@ def resolver_newton_raphson(expresion, x0, tolerancia=1e-6, max_iteraciones=100)
     x = sp.Symbol("x", real=True)
     permitidos = {"x": x, "sin": sp.sin, "cos": sp.cos, "tan": sp.tan,
                   "exp": sp.exp, "log": sp.log, "ln": sp.log, "sqrt": sp.sqrt,
-                  "pi": sp.pi, "E": sp.E, "abs": sp.Abs}
+                  "pi": sp.pi, "E": sp.E, "e": sp.E, "abs": sp.Abs}
     try:
         f_expr = parse_expr(str(expresion), local_dict=permitidos, transformations=TRANSFORMACIONES)
         if not isinstance(f_expr, sp.Expr) or (f_expr.free_symbols - {x}):

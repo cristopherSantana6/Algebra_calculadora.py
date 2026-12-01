@@ -20,6 +20,8 @@ from algoritmos.eliminacion_gaussiana import (
     resolver_solucion_unica,
     verificar_solucion,
     solucion_general,
+    separar_h,
+    valores_de_h,
 )
 from algoritmos.matrices import (
     multiplicar_matrices,
@@ -1041,7 +1043,8 @@ class CalculadoraAlgebraLineal:
         for widget in self.analisis_resumen.winfo_children():
             widget.destroy()
 
-        resumen = self.resultado_resumen
+        # El resumen se desplaza: con muchas variables no cabe en pantalla.
+        resumen = self._crear_area_desplazable(self.resultado_resumen)
         ttk.Label(
             resumen, text=datos.get("tipo", "Ejercicio"),
             style="SectionTitle.TLabel"
@@ -1496,6 +1499,69 @@ class CalculadoraAlgebraLineal:
             ],
         }, ir_a_resultados=False)
 
+    def evaluar_parametro_h(self, vectores):
+        """Halla los valores de h para que el vector objetivo esté en Gen{v1, ..., vk}."""
+        b = [separar_h(e.get()) for e in self.vector_entries]
+        k = len(vectores)
+        matriz_a = [[v[i] for v in vectores] for i in range(len(b))]
+        resultado = valores_de_h(matriz_a, b)
+
+        condiciones = []
+        for c, d in resultado["condiciones"]:
+            signo = "−" if d < 0 else "+"
+            condiciones.append(
+                f"{formatear_numero(c)} {signo} ({formatear_numero(abs(d))})·h = 0"
+            )
+        general = ""
+        if resultado["estado"] == "unico":
+            h = resultado["h"]
+            veredicto = f"b está en Gen solo si h = {formatear_numero(h)}."
+            aumentada = [fila + [c + d * h] for fila, (c, d) in zip(matriz_a, b)]
+            general = "\n".join(solucion_general(aumentada, k, "c"))
+        elif resultado["estado"] == "todos":
+            veredicto = "b está en Gen para cualquier valor de h."
+        else:
+            veredicto = "Ningún valor de h hace que b esté en Gen."
+
+        pasos = [{
+            "titulo": "Forma reducida de [V | constante | coeficiente de h]",
+            "descripcion": "A la derecha de la línea: la primera columna es el término "
+                           "sin h y la segunda es lo que multiplica a h.",
+            "matriz": resultado["reducida"],
+            "numero_variables": k,
+        }, {
+            "titulo": "Condición de consistencia",
+            "ecuacion": "\n".join(condiciones) or "Ninguna fila impone condiciones sobre h.",
+            "nota": veredicto,
+        }]
+        if general:
+            pasos.append({"titulo": "Coeficientes con ese valor de h", "ecuacion": general})
+
+        for widget in self.marco_resultado_vector.winfo_children():
+            widget.destroy()
+        interior = self._crear_area_desplazable(self.marco_resultado_vector)
+        for paso in pasos:
+            tarjeta = self._agregar_seccion_analisis(
+                interior, paso["titulo"], paso.get("descripcion")
+            )
+            if "matriz" in paso:
+                crear_matriz_visual(
+                    tarjeta, paso["matriz"], paso["numero_variables"]
+                ).pack(anchor="center", pady=7)
+            for clave, estilo in (("ecuacion", "Operation.TLabel"), ("nota", "AnalysisBody.TLabel")):
+                if paso.get(clave):
+                    ttk.Label(tarjeta, text=paso[clave], style=estilo, wraplength=500).pack(pady=5)
+
+        self.mostrar_analisis_completo({
+            "tipo": "Combinación lineal con parámetro h",
+            "veredicto": veredicto,
+            "positivo": resultado["estado"] != "ninguno",
+            "metricas": [("Vectores generadores", k), ("Dimensión", f"R^{len(b)}")],
+            "explicacion": "El sistema V·c = b es consistente solo si ninguna fila queda "
+                           "como 0 ... 0 | valor distinto de cero.",
+            "pasos_visuales": pasos,
+        }, ir_a_resultados=False)
+
     def evaluar_combinacion(self):
         """Determina si el vector objetivo pertenece al espacio generado."""
         try:
@@ -1505,6 +1571,9 @@ class CalculadoraAlgebraLineal:
                 if vector is None:
                     return
                 vectores.append(vector)
+            if any("h" in e.get().lower() for e in self.vector_entries):
+                self.evaluar_parametro_h(vectores)
+                return
             b = self.leer_vector_entries(self.vector_entries)
             if b is None:
                 return
@@ -3743,6 +3812,8 @@ class CalculadoraAlgebraLineal:
             ("Tipo de sistema", "Homogéneo" if homogeneo else "Heterogéneo"),
             ("Método", resultado["metodo"]),
             ("Pivotes", len(pivotes)),
+            ("Columnas pivote", ", ".join(str(c + 1) for _, c in pivotes) or "ninguna"),
+            ("Básicas", ", ".join(f"x{c + 1}" for _, c in pivotes) or "ninguna"),
             ("Variables", numero_variables),
             ("Variables libres", len(libres)),
         ]

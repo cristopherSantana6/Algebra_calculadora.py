@@ -15,6 +15,7 @@ from interfaces.componentes.desplazable import MarcoDesplazable
 from algoritmos.errores_numericos import (
     calcular_errores,
     calcular_propagacion,
+    calcular_maclaurin,
     simular_truncamiento_redondeo,
     analizar_inestabilidad,
     analizar_punto_flotante,
@@ -24,7 +25,7 @@ from algoritmos.errores_numericos import (
 
 
 class VistaErroresNumericos:
-    """Vista de errores numéricos con cinco ejercicios seleccionables."""
+    """Vista de errores numéricos con seis ejercicios seleccionables."""
 
     OPCIONES = (
         "1. Cálculo directo",
@@ -32,6 +33,7 @@ class VistaErroresNumericos:
         "3. Truncamiento vs. redondeo",
         "4. Inestabilidad numérica",
         "5. Punto flotante y tipos de error",
+        "6. Serie de Maclaurin (eˣ)",
     )
 
     CONFIGURACION = {
@@ -40,6 +42,7 @@ class VistaErroresNumericos:
             ("Valor aproximado (xa)", "aproximado", "98"),
         ),
         OPCIONES[1]: (
+            ("Función f(x) (vacío = sin(x) + x^2)", "funcion", "x^3"),
             ("Valor de x", "x", "1"),
             ("Perturbación (Δx)", "delta", "0.01"),
         ),
@@ -52,6 +55,10 @@ class VistaErroresNumericos:
             ("Valor positivo de x", "x_inestable", "100000000"),
         ),
         OPCIONES[4]: (),
+        OPCIONES[5]: (
+            ("Valor de x", "x_serie", "0.5"),
+            ("Tolerancia εs (%)", "es", "0.05"),
+        ),
     }
 
     def __init__(self, padre):
@@ -189,12 +196,6 @@ class VistaErroresNumericos:
                 style="CardSubtitle.TLabel"
             ).pack(anchor="w", pady=(3, 5))
 
-        if self.modo.get() == self.OPCIONES[1]:
-            ttk.Label(
-                self.marco_campos,
-                text="Función del ejercicio: f(x) = sin(x) + x²",
-                style="CardSubtitle.TLabel", wraplength=280
-            ).pack(anchor="w", pady=(10, 4))
         if self.modo.get() == self.OPCIONES[4]:
             ttk.Label(
                 self.marco_campos,
@@ -387,10 +388,11 @@ class VistaErroresNumericos:
 
             elif opcion == self.OPCIONES[1]:
                 r = calcular_propagacion(
-                    self.campos["x"].get(), self.campos["delta"].get()
+                    self.campos["x"].get(), self.campos["delta"].get(),
+                    self.campos["funcion"].get()
                 )
                 lineas = [
-                    "f(x) = sin(x) + x²", "f'(x) = cos(x) + 2x",
+                    f"f(x) = {r['funcion']}", f"f'(x) = {r['derivada']}",
                     f"x = {self._fmt(r['x'])}",
                     f"Δx = {self._fmt(r['delta_x'])}",
                     f"f(x) = {self._fmt(r['fx'])}",
@@ -439,6 +441,25 @@ class VistaErroresNumericos:
                     f"Diferencia absoluta = {self._fmt(r['diferencia'])}",
                 ]
                 self._mostrar("Inestabilidad numérica", lineas, r["explicacion"])
+
+            elif opcion == self.OPCIONES[5]:
+                r = calcular_maclaurin(
+                    self.campos["x_serie"].get(), self.campos["es"].get()
+                )
+                lineas = [
+                    f"x = {self._fmt(r['x'])}    εs = {self._fmt(r['tolerancia'])} %",
+                    f"Valor verdadero eˣ = {r['valor_verdadero']:.6f}",
+                    "",
+                    f"{'n':>3}  {'aproximación':>14}  {'εt (%)':>12}  {'εa (%)':>12}",
+                ]
+                for fila in r["filas"]:
+                    ea = "—" if fila["ea"] is None else f"{fila['ea']:.6f}"
+                    lineas.append(
+                        f"{fila['terminos']:>3}  {fila['valor']:>14.6f}  {fila['et']:>12.6f}  {ea:>12}"
+                    )
+                lineas.extend(["", "Se cumple εa < εs." if r["cumple"]
+                               else "No se cumplió εa < εs con el máximo de términos."])
+                self._mostrar("Serie de Maclaurin", lineas, r["explicacion"])
 
             else:
                 r = analizar_punto_flotante()
