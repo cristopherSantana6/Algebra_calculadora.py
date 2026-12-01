@@ -128,6 +128,7 @@ class CalculadoraAlgebraLineal:
         "Traspuesta (Aᵀ)": (True, False, "Convierte las filas de A en columnas. Solo usa A."),
         "Traspuesta (Bᵀ)": (False, True, "Convierte las filas de B en columnas. Solo usa B."),
         "Traspuesta del producto (A · B)ᵀ": (True, True, "Calcula A·B y lo traspone; comprueba (A·B)ᵀ = BᵀAᵀ."),
+        "Inversa (A⁻¹)": (True, False, "Comprueba det(A) y elige el método: fórmula en 2×2, Gauss-Jordan en las demás."),
         "Inversa por adjunta (A⁻¹)": (True, False, "A⁻¹ = adj(A)/det(A). A debe ser cuadrada con det ≠ 0."),
         "Inversa por Gauss-Jordan (A⁻¹)": (True, False, "Reduce [A | I] hasta [I | A⁻¹]. A debe ser cuadrada con det ≠ 0."),
         "Determinante por cofactores (det A)": (True, False, "Desarrollo de Laplace por la fila con más ceros. A cuadrada."),
@@ -142,7 +143,8 @@ class CalculadoraAlgebraLineal:
                      ("Escalar (cA)", "c · A"), ("Multiplicación (A · B)", "A · B")]),
         ("Traspuesta", [("Traspuesta (Aᵀ)", "Aᵀ"), ("Traspuesta (Bᵀ)", "Bᵀ"),
                         ("Traspuesta del producto (A · B)ᵀ", "(A·B)ᵀ")]),
-        ("Inversa A⁻¹", [("Inversa por adjunta (A⁻¹)", "Adjunta"),
+        ("Inversa A⁻¹", [("Inversa (A⁻¹)", "Inversa"),
+                         ("Inversa por adjunta (A⁻¹)", "Adjunta"),
                          ("Inversa por Gauss-Jordan (A⁻¹)", "Gauss-Jordan")]),
         ("Determinante", [("Determinante por cofactores (det A)", "Cofactores"),
                           ("Determinante por reducción de filas (det A)", "Reducción"),
@@ -1801,7 +1803,7 @@ class CalculadoraAlgebraLineal:
             return f"las columnas de A ({ca}) deben ser iguales a las filas de B ({fb})."
         if nombre == "Determinante por Sarrus (det A)" and (fa, ca) != (3, 3):
             return f"A es {fa}×{ca}; Sarrus solo aplica a matrices 3×3."
-        if nombre in ("Inversa por adjunta (A⁻¹)", "Inversa por Gauss-Jordan (A⁻¹)",
+        if nombre in ("Inversa (A⁻¹)", "Inversa por adjunta (A⁻¹)", "Inversa por Gauss-Jordan (A⁻¹)",
                       "Determinante por cofactores (det A)",
                       "Determinante por reducción de filas (det A)") and fa != ca:
             return f"A es {fa}×{ca}; debe ser cuadrada."
@@ -1916,6 +1918,15 @@ class CalculadoraAlgebraLineal:
         if (usa_a and a is None) or (usa_b and b is None):
             return
 
+        if op == "Inversa (A⁻¹)":
+            reducida = determinante_reduccion(a)
+            if reducida["determinante"] == 0:
+                self._mostrar_matriz_singular(a, reducida)
+                return
+            # En 2×2 basta la fórmula; en los demás tamaños se usa Gauss-Jordan.
+            if len(a) != 2:
+                op = "Inversa por Gauss-Jordan (A⁻¹)"
+
         producto = None
         sarrus = None
         cramer = None
@@ -1990,6 +2001,17 @@ class CalculadoraAlgebraLineal:
                     "elementales de fila hasta que a la izquierda quede la identidad. "
                     "Las mismas operaciones transforman I en A⁻¹. Si alguna columna "
                     "no tiene pivote, A es singular y no tiene inversa."
+                )
+            elif op == "Inversa (A⁻¹)":
+                # Solo llegan aquí las 2×2 invertibles.
+                inversa = inversa_por_adjunta(a)
+                resultado = inversa["inversa"]
+                comprobacion = multiplicar_matrices(a, resultado)
+                titulo = "Inversa 2×2 por fórmula"
+                formula = "A⁻¹ = (1/(ad − bc)) · [d  −b ; −c  a]"
+                explicacion = (
+                    "En una matriz 2×2 se intercambian a y d, se cambia el signo de b y c "
+                    "y se divide todo entre det(A) = ad − bc, que debe ser distinto de 0."
                 )
             elif op == "Inversa por adjunta (A⁻¹)":
                 inversa = inversa_por_adjunta(a)
@@ -2129,6 +2151,8 @@ class CalculadoraAlgebraLineal:
 
         if op == "Multiplicación (A · B)":
             self._mostrar_pasos_producto(paso, a, b, resultado)
+        elif op == "Inversa (A⁻¹)":
+            self._mostrar_pasos_inversa_2x2(interior, paso, a, inversa, comprobacion)
         elif inversa is not None:
             self._mostrar_pasos_inversa(interior, paso, a, inversa, comprobacion)
         elif inversa_gj is not None:
@@ -2753,6 +2777,59 @@ class CalculadoraAlgebraLineal:
             crear_matriz_visual(tarjeta, datos["matriz"], n).pack(anchor="center", pady=6)
 
         self._mostrar_comprobacion_identidad(interior, comprobacion, n)
+
+    def _mostrar_pasos_inversa_2x2(self, interior, paso, a, inversa, comprobacion):
+        """Fórmula directa 2×2: determinante, matriz reordenada, inversa y comprobación."""
+        (p, q), (r, s) = [[formatear_numero(x) for x in fila] for fila in a]
+        det = formatear_numero(inversa["determinante"])
+        ttk.Label(
+            paso, text=f"det(A) = ({p})({s}) − ({q})({r}) = {det} ≠ 0  →  A sí tiene inversa.",
+            style="Operation.TLabel",
+        ).pack(anchor="w", pady=(4, 2))
+        paso2 = self._agregar_seccion_analisis(
+            interior, "Paso 2 — Intercambiar la diagonal y cambiar signos",
+            "Se intercambian a y d, y se cambia el signo de b y c."
+        )
+        crear_matriz_visual(paso2, inversa["adjunta"], 2).pack(anchor="center", pady=6)
+        paso3 = self._agregar_seccion_analisis(
+            interior, "Paso 3 — Dividir entre el determinante",
+            f"A⁻¹ = (1/({det})) · la matriz anterior."
+        )
+        crear_matriz_visual(paso3, inversa["inversa"], 2).pack(anchor="center", pady=6)
+        self._mostrar_comprobacion_identidad(interior, comprobacion, 2)
+
+    def _mostrar_matriz_singular(self, a, reducida):
+        """Explica en el panel por qué A no tiene inversa, con la reducción por filas."""
+        n = len(a)
+        veredicto = f"A no es invertible: det(A) = 0. {reducida['pasos'][-1]['operacion']}"
+        explicacion = (
+            "Una matriz tiene inversa solo si hay un pivote en cada columna. "
+            "Al reducir A queda una columna sin pivote, así que det(A) = 0."
+        )
+        self.borrador = None
+        self.operacion_matriz.set("Inversa (A⁻¹)")
+        self.actualizar_botones_matrices()
+        self._actualizar_constructor()
+        for widget in self.marco_resultado_matriz.winfo_children():
+            widget.destroy()
+        interior = self._crear_area_desplazable(self.marco_resultado_matriz)
+        aviso = self._agregar_seccion_analisis(interior, "Matriz sin inversa", explicacion)
+        ttk.Label(aviso, text=veredicto, style="StatusBad.TLabel", padding=8,
+                  wraplength=420).pack(anchor="w")
+        for numero, datos in enumerate(reducida["pasos"], start=1):
+            tarjeta = self._agregar_seccion_analisis(
+                interior, f"Paso {numero} — {datos['titulo']}", datos["operacion"]
+            )
+            crear_matriz_visual(tarjeta, datos["matriz"], n).pack(anchor="center", pady=6)
+        self.mostrar_analisis_completo({
+            "tipo": "Matriz sin inversa",
+            "veredicto": veredicto,
+            "positivo": False,
+            "metricas": [("det(A)", "0"), ("¿Invertible?", "No")],
+            "explicacion": explicacion,
+            "pasos_visuales": [dict(p, descripcion=p["operacion"], numero_variables=n)
+                               for p in reducida["pasos"]],
+        }, ir_a_resultados=False)
 
     def _mostrar_comprobacion_identidad(self, interior, comprobacion, n):
         """Tarjeta final de ambas inversas: comprueba que A·A⁻¹ = I."""

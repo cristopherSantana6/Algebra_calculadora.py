@@ -257,6 +257,7 @@ _COFACTORES = "Determinante por cofactores (det A)"
 _REDUCCION = "Determinante por reducción de filas (det A)"
 _GAUSS_JORDAN = "Inversa por Gauss-Jordan (A⁻¹)"
 _ADJUNTA = "Inversa por adjunta (A⁻¹)"
+_INVERSA = "Inversa (A⁻¹)"
 
 for _n, _a in {
     69: "3 4 1; 1 1 2; 2 2 1",
@@ -287,7 +288,7 @@ _agregar(76, "det(AB) = det(A)·det(B)", [
 # ---------------- Matriz inversa (77 al 89) ----------------
 for _n, _a in {77: "1 -2 -1; -1 5 6; 5 -4 5", 78: "2 3 4; 2 3 4; 2 3 4"}.items():
     _agregar(_n, "¿Es invertible?", [
-        _matriz("Determinante", _SARRUS, _m(_a)), _matriz("Inversa", _GAUSS_JORDAN, _m(_a))])
+        _matriz("Determinante", _SARRUS, _m(_a)), _matriz("Inversa", _INVERSA, _m(_a))])
 _agregar(79, "Inversa por Gauss-Jordan",
          [_matriz("Gauss-Jordan [A | I]", _GAUSS_JORDAN, _m("2 1 1; 1 3 2; 1 0 0"))])
 for _n, _a in {
