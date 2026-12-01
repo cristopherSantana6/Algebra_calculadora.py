@@ -1,24 +1,23 @@
-"""Catálogo y verificación independiente de respuestas de aplicación (50–60).
-
-La respuesta de referencia nunca sustituye la ejecución de la calculadora. Este
-módulo aporta el razonamiento del catálogo y verificaciones matemáticas puras.
-"""
+"""Respuesta contextual y validación basada en el JSON oficial de problemas 50–60."""
 from __future__ import annotations
 
 import json
-from pathlib import Path
+import re
+from copy import deepcopy
 from fractions import Fraction
+from functools import reduce
+from math import gcd
+from pathlib import Path
 
 RUTA = Path(__file__).resolve().parent.parent / "datos" / "respuestas_problemas_50_60_solver.json"
 
 
 def cargar_respuestas():
-    with RUTA.open(encoding="utf-8") as f:
-        data = json.load(f)
+    data = json.loads(RUTA.read_text(encoding="utf-8"))
     items = data.get("items", [])
-    if [x.get("id") for x in items] != list(range(50, 61)):
-        raise ValueError("El catálogo de respuestas debe contener los IDs 50–60 en orden.")
-    return {x["id"]: x for x in items}
+    if [item.get("id") for item in items] != list(range(50, 61)):
+        raise ValueError("El JSON oficial debe contener los problemas 50–60.")
+    return {item["id"]: item for item in items}
 
 
 def obtener_respuesta(numero):
@@ -31,253 +30,248 @@ def obtener_respuesta(numero):
     return cargar_respuestas()[numero]
 
 
-def _verificar_reaccion(item):
-    import re
-    ref = item["reference"]
-    coeff = ref["coefficients"]
-    especies = item["known"]["species"]
-    reaction = item["known"]["reaction"]
-    lado_izq, lado_der = reaction.split("->")
-    def parse_side(side):
-        out = []
-        for token in side.split(" + "):
-            token = token.strip()
-            match = re.fullmatch(r"([A-Za-z0-9()+-]+)", token)
-            if not match:
-                raise ValueError("Especie química no reconocida: " + token)
-            out.append(token)
-        return out
-    left, right = parse_side(lado_izq), parse_side(lado_der)
-    if len(left) + len(right) != len(especies):
-        raise ValueError("La reacción y la lista de especies no coinciden.")
-    def atoms(formula):
-        clean = re.sub(r"\d*[+-]$", "", formula)
-        counts = {}
-        for el, n in re.findall(r"([A-Z][a-z]?)(\d*)", clean):
-            counts[el] = counts.get(el, 0) + int(n or 1)
-        return counts
+def _formula_atomica(formula):
+    formula = re.sub(r"\d*[+-]$", "", formula)
+    result = {}
+    for element, amount in re.findall(r"([A-Z][a-z]?)(\d*)", formula):
+        result[element] = result.get(element, 0) + int(amount or 1)
+    return result
+
+
+def _carga(formula):
+    match = re.search(r"(\d*)([+-])$", formula)
+    if not match:
+        return 0
+    amount = int(match.group(1) or 1)
+    return amount if match.group(2) == "+" else -amount
+
+
+def _verificar_balanceo(item):
+    left_text, right_text = item["reaction"].split("->")
+    left = [x.strip() for x in left_text.split(" + ")]
+    right = [x.strip() for x in right_text.split(" + ")]
+    species = item["species"]
+    coeff = item["coefficients"]
+    if len(species) != len(coeff) or set(left + right) != set(species):
+        return False
     totals = {}
-    for formula, c in zip(left + right, coeff):
+    net_charge = 0
+    for formula, coefficient in zip(species, coeff):
         sign = 1 if formula in left else -1
-        for el, n in atoms(formula).items():
-            totals[el] = totals.get(el, 0) + sign * c * n
-    # Se verifica con el vector de coeficientes de referencia y se exige entero positivo.
-    return all(v == 0 for v in totals.values()) and all(isinstance(c, int) and c > 0 for c in coeff)
+        for element, amount in _formula_atomica(formula).items():
+            totals[element] = totals.get(element, 0) + sign * coefficient * amount
+        net_charge += sign * coefficient * _carga(formula)
+    primitive = reduce(gcd, coeff)
+    return (all(value == 0 for value in totals.values()) and net_charge == 0
+            and all(isinstance(x, int) and x > 0 for x in coeff)
+            and primitive == 1)
+
+
+def _matvec(A, x):
+    return [sum(Fraction(str(a)) * Fraction(str(v)) for a, v in zip(row, x)) for row in A]
 
 
 def verificar_referencia(numero):
-    """Ejecuta una comprobación independiente de la solución de referencia."""
     item = obtener_respuesta(numero)
     if item is None:
         return None
     n = item["id"]
     if n in (51, 52, 53, 54, 55):
-        ok = _verificar_reaccion(item)
-        if n == 53:
-            ok = ok and item["reference"]["coefficients"][0] == 2
-        return {"status": "verified" if ok else "failed", "method": "conservación de átomos/carga", "checks": item["verification"]}
+        ok = _verificar_balanceo(item)
+        return {"status": "verified" if ok else "failed",
+                "checks": item["verification"], "equation": item["balanced_equation"]}
     if n == 50:
-        x1, x2 = Fraction(544,315), Fraction(494,105)
-        ok = 30*x1+40*x2 == 240 and 600*x1+380*x2 == 2824
-        return {"status":"verified" if ok else "failed","method":"sustitución exacta en Ax=b","solution":{"x1":str(x1),"x2":str(x2)}}
+        exact = item["subanswers"]["c"]["exact"]
+        x = [Fraction(exact["x1"]), Fraction(exact["x2"])]
+        A, b = item["matrix"]["A"], item["matrix"]["b"]
+        ok = _matvec(A, x) == [Fraction(v) for v in b]
+        return {"status": "verified" if ok else "failed", "solution": x}
     if n == 56:
-        x = {"x1":0,"x2":50,"x3":40,"x4":50,"x5":60,"x6":0}
-        checks = [30+x["x2"] == 80+x["x1"], x["x1"]+60 == x["x3"]+20,
-                  x["x3"]+x["x5"] == x["x2"]+x["x4"],
-                  100+x["x6"] == 40+x["x5"], x["x4"]+40 == 90+x["x6"]]
+        x2, x6 = Fraction(50), Fraction(0)
+        x = {"x1": x2-50, "x2": x2, "x3": x2-10,
+             "x4": x6+50, "x5": x6+60, "x6": x6}
+        checks = [
+            30+x["x2"] == 80+x["x1"],
+            x["x1"]+60 == x["x3"]+20,
+            x["x3"]+x["x5"] == x["x2"]+x["x4"],
+            100+x["x6"] == 40+x["x5"],
+            x["x4"]+40 == 90+x["x6"],
+        ]
         ok = all(checks) and all(v >= 0 for v in x.values())
-        return {"status":"verified" if ok else "failed","method":"balance nodal y restricciones xᵢ≥0","solution":x,"checks":checks}
+        return {"status": "verified" if ok else "failed", "solution": x,
+                "checks": checks, "constraints": item["general_solution"]["constraints"]}
     if n == 57:
-        x, y = Fraction(3,2), Fraction(1)
-        values = [110*x+140*y,4*x+3*y,20*x+18*y,2*x+5*y]
-        target = [295,9,48,8]
-        ok = values == [305,9,48,8] and values != target
-        return {"status":"inconsistent" if ok else "failed","method":"contradicción en sistema sobredeterminado","solution":{"x":"3/2","y":"1"},"produced":values,"target":target}
+        sub = item["subsystem_solution"]
+        x, y = Fraction(sub["x"]), Fraction(sub["y"])
+        columns = item["data"]["per_portion_columns"]
+        produced = [
+            Fraction(columns["cheerios"][i])*x + Fraction(columns["quaker_natural"][i])*y
+            for i in range(4)
+        ]
+        target = [Fraction(v) for v in item["data"]["target"]]
+        ok = produced == [305, 9, 48, 8] and produced != target
+        return {"status": "inconsistent" if ok else "failed",
+                "produced": produced, "target": target,
+                "reason": item["reason"]}
     if n == 58:
-        p = [Fraction(2200,73), Fraction(5200,73), Fraction(100)]
-        A = item["known"]["A_by_seller_rows_buyer_columns"]
-        ok = all(sum(Fraction(str(A[j][i]))*p[j] for j in range(3)) == p[i] for i in range(3)) and p[2] == 100
-        return {"status":"verified" if ok else "failed","method":"p=Aᵀp; filas=vendedor, columnas=comprador","solution":[str(v) for v in p],"review_note":"Confirmar la convención con el docente."}
+        matrix = item["matrix_by_seller_rows_and_buyer_columns"]
+        p = [Fraction(item["solution"][key]) for key in
+             ("combustibles_y_energia", "manufactura", "servicios")]
+        calculated = [sum(Fraction(str(matrix[j][i]))*p[j] for j in range(3))
+                      for i in range(3)]
+        ok = calculated == p and p[2] == 100
+        return {"status": "verified" if ok else "failed", "solution": p,
+                "convention": item["equilibrium_convention"]}
     if n == 59:
-        x = [20,30,10]
-        A, b = item["known"]["A"], item["known"]["b"]
-        values = [sum(a*v for a,v in zip(row,x)) for row in A]
-        ok = values == b
-        return {"status":"verified" if ok else "failed","method":"sustitución exacta en Ax=b","solution":x,"produced":values,"target":b}
+        A, b = item["data"]["A"], item["data"]["b"]
+        solution = [item["solution"][key] for key in ("x1", "x2", "x3")]
+        ok = _matvec(A, solution) == [Fraction(v) for v in b]
+        return {"status": "verified" if ok else "failed", "solution": solution}
     if n == 60:
-        x = [3000,3000,6000]
-        ok = sum(x)==12000 and sum(a*b for a,b in zip([.04,.06,.08],x))==780 and x[2]==2*x[0]
-        return {"status":"verified" if ok else "failed","method":"sustitución en capital, interés y restricción","solution":x}
-    return {"status":"not_implemented","method":"sin verificación"}
+        data = item["data"]
+        x = [item["solution"][key] for key in ("x1", "x2", "x3")]
+        rates = data["rates"]
+        ok = (sum(x) == data["total_invested"]
+              and sum(Fraction(str(a))*b for a, b in zip(rates, x))
+              == data["annual_interest"]
+              and x[2] == 2*x[0])
+        return {"status": "verified" if ok else "failed", "solution": x}
+    return {"status": "not_implemented"}
 
 
 def texto_respuesta(item):
-    """Construye texto legible para la sección plegable del cargador."""
-    parts = [
-        f"Problema {item['id']} — {item['topic']}",
-        item.get("summary", ""),
-        "",
-        "TIPO: " + item.get("type", ""),
-        "DATOS CONOCIDOS:",
-        json.dumps(item.get("known", {}), ensure_ascii=False, indent=2),
-        "",
-        "VARIABLES:",
-        *[f"• {k}: {v}" for k,v in item.get("variables", {}).items()],
-        "",
-        "MODELO MATEMÁTICO:",
-        *[f"  {x}" for x in item.get("model", [])],
-        "",
-        "MÉTODO: " + item.get("method", ""),
-        "",
-        "DESARROLLO:",
-        item.get("development", ""),
-        "",
-        "RESPUESTA DE REFERENCIA:",
-        json.dumps(item.get("reference", {}), ensure_ascii=False, indent=2),
-        "",
-        "INTERPRETACIÓN:",
-        item.get("interpretation", ""),
-        "",
-        "VERIFICACIÓN DOCUMENTADA:",
-        item.get("verification", ""),
-    ]
-    return "\n".join(str(x) for x in parts if x is not None)
+    n = item["id"]
+    lines = [f"Problema {n} — {item['topic']}", f"Tipo: {item['type']}"]
+    if n == 50:
+        lines += ["Datos: " + json.dumps(item["data"], ensure_ascii=False),
+                  "Variables: " + "; ".join(f"{k}: {v}" for k,v in item["variables"].items()),
+                  "Modelo: " + item["equation"],
+                  "Método: Gauss-Jordan sobre A·x=b.",
+                  "Desarrollo: " + item["subanswers"]["a"]["interpretation"],
+                  "Respuesta de referencia: " + json.dumps(item["subanswers"]["c"], ensure_ascii=False),
+                  "Interpretación: " + item["subanswers"]["c"]["interpretation"]]
+    elif n in (51,52,53,54,55):
+        lines += ["Reacción: " + item["reaction"],
+                  "Variables: coeficientes estequiométricos de " + ", ".join(item["species"]),
+                  "Modelo: conservación de " + ", ".join(item["verification"].keys()),
+                  "Método: matriz de conservación y espacio nulo; normalización a enteros positivos mínimos.",
+                  "Desarrollo: igualar los átomos de cada elemento en ambos lados."
+                  + (" También se conserva la carga eléctrica." if n == 53 else ""),
+                  "Respuesta de referencia: " + item["balanced_equation"],
+                  "Interpretación: " + item["interpretation"],
+                  "Verificación: " + "; ".join(f"{k}: {v}" for k,v in item["verification"].items())]
+    elif n == 56:
+        lines += ["Datos: " + json.dumps(item["data"], ensure_ascii=False),
+                  "Variables: " + "; ".join(f"{k}: {v}" for k,v in item["data"]["internal_directions"].items()),
+                  "Modelo: " + "; ".join(item["node_equations"]),
+                  "Método: Gauss-Jordan para obtener la familia paramétrica; restricciones de no negatividad.",
+                  "Desarrollo: " + json.dumps(item["general_solution"], ensure_ascii=False),
+                  "Respuesta de referencia: " + json.dumps(item["requested_minimum_flows"], ensure_ascii=False),
+                  "Interpretación: " + item["interpretation"]]
+    elif n == 57:
+        lines += ["Datos: " + json.dumps(item["data"], ensure_ascii=False),
+                  "Variables: " + "; ".join(f"{k}: {v}" for k,v in item["variables"].items()),
+                  "Modelo: " + "; ".join(item["equations"]),
+                  "Método: Gauss-Jordan y clasificación de consistencia.",
+                  "Desarrollo: " + item["reason"],
+                  "Respuesta de referencia: " + item["answer"],
+                  "Interpretación: el sistema completo no tiene solución exacta."]
+    elif n == 58:
+        lines += ["Sectores: " + ", ".join(item["sectors"]),
+                  "Datos: " + json.dumps(item["data"], ensure_ascii=False),
+                  "Modelo: " + "; ".join(item["equations"]),
+                  "Método: equilibrio p=Aᵀp con p₃=100 y Gauss-Jordan.",
+                  "Convención: " + item["equilibrium_convention"],
+                  "Respuesta de referencia: " + json.dumps(item["solution"], ensure_ascii=False),
+                  "Interpretación: " + item["interpretation"]]
+    else:
+        lines += ["Datos: " + json.dumps(item["data"], ensure_ascii=False),
+                  "Variables: " + "; ".join(f"{k}: {v}" for k,v in item["variables"].items()),
+                  "Modelo: " + "; ".join(item["equations"]),
+                  "Método: Gauss-Jordan sobre el sistema lineal.",
+                  "Respuesta de referencia: " + json.dumps(item["solution"], ensure_ascii=False),
+                  "Interpretación: " + item["interpretation"]]
+    verification = verificar_referencia(n)
+    lines.append("Verificación independiente del catálogo: " + verification["status"])
+    return "\n\n".join(lines)
 
 
 def payload_para_solver(item, registro):
-    """Proyecta los datos del catálogo de respuestas al contrato del adaptador real."""
-    from copy import deepcopy
+    """Usa el payload original del catálogo 131; no reescribe ni duplica sus datos."""
     out = deepcopy(registro)
-    n = item["id"]
-    known = item.get("known", {})
-    if n in (51, 52, 53, 54, 55):
-        import re
-        reaction = known["reaction"]
-        left_text, right_text = reaction.split("->")
-        left = [v.strip() for v in left_text.split(" + ")]
-        right = [v.strip() for v in right_text.split(" + ")]
-        species = known["species"]
-        def atom_map(formula):
-            clean = re.sub(r"\d*[+-]$", "", formula)
-            counts = {}
-            for element, amount in re.findall(r"([A-Z][a-z]?)(\d*)", clean):
-                counts[element] = counts.get(element, 0) + int(amount or 1)
-            return counts
-        atom_counts = {formula: atom_map(formula) for formula in species}
-        elements = list(dict.fromkeys(el for formula in species for el in atom_counts[formula]))
-        charges = []
-        for formula in species:
-            match = re.search(r"(\d*)([+-])$", formula)
-            magnitude = int(match.group(1) or 1) if match else 0
-            charges.append(magnitude if match and match.group(2) == "+" else
-                           -magnitude if match else 0)
-        out["payload"] = {
-            "species": species,
-            "sides": ["L" if formula in left else "R" for formula in species],
-            "elements": elements,
-            "atom_counts": atom_counts,
-            "charges": charges if any(charges) else None,
-        }
-        if out["payload"]["charges"] is None:
-            out["payload"].pop("charges")
-    elif n == 50:
-        out["payload"] = {"A": [[30, 40], [600, 380]], "b": [240, 2824],
-                          "variables": ["x1", "x2"]}
-    elif n == 56:
-        out["payload"] = {
-            "A": [[-1, 1, 0, 0, 0, 0],
-                  [1, 0, -1, 0, 0, 0],
-                  [0, -1, 1, -1, 1, 0],
-                  [0, 0, 0, 0, -1, 1],
-                  [0, 0, 0, 1, 0, -1]],
-            "b": [50, -40, 0, -60, 50],
-            "variables": ["x1", "x2", "x3", "x4", "x5", "x6"],
-            "flow_directions_verified": True,
-        }
-    elif n == 57:
-        out["payload"] = {
-            "A": [[110, 140], [4, 3], [20, 18], [2, 5]],
-            "b": [295, 9, 48, 8],
-            "variables": ["x", "y"],
-        }
-    elif n == 58:
-        sectors = ["combustibles_y_energia", "manufactura", "servicios"]
-        matrix = known["A_by_seller_rows_buyer_columns"]
-        out["payload"] = {
-            "sectors": sectors,
-            "sales_percent_by_seller": {
-                sector: {buyer: matrix[i][j] * 100 for j, buyer in enumerate(sectors)}
-                for i, sector in enumerate(sectors)
-            },
-            "known_price": {"servicios": 100},
-        }
-    elif n == 59:
-        out["payload"] = {"A": known["A"], "b": known["b"],
-                          "variables": ["sillas", "mesas", "escritorios"]}
-    elif n == 60:
-        out["payload"] = {
-            "A": [[1, 1, 1], [0.04, 0.06, 0.08], [-2, 0, 1]],
-            "b": [12000, 780, 0],
-            "variables": ["x1", "x2", "x3"],
-        }
+    if out.get("id") != item["id"] or not out.get("payload"):
+        raise ValueError(f"El ejercicio {item['id']} no tiene payload matemático cargable.")
     return out
 
 
+def _normalizar_vector_nulo(rref, pivotes, n):
+    pivot_cols = {col for _, col in pivotes}
+    free_cols = [j for j in range(n) if j not in pivot_cols]
+    if not free_cols:
+        return None
+    free = free_cols[0]
+    x = [Fraction(0) for _ in range(n)]
+    x[free] = Fraction(1)
+    for row, col in reversed(pivotes):
+        x[col] = -sum(Fraction(rref[row][j]) * x[j] for j in free_cols)
+    den = 1
+    for v in x:
+        den = den * v.denominator // gcd(den, v.denominator)
+    ints = [int(v*den) for v in x]
+    divisor = reduce(gcd, [abs(v) for v in ints if v])
+    ints = [v//divisor for v in ints]
+    if all(v <= 0 for v in ints):
+        ints = [-v for v in ints]
+    return ints
+
+
 def comparar_resultado_solver(numero, resultado):
-    """Compara el resultado real de Gauss/Gauss-Jordan con la referencia."""
-    from math import isclose, gcd
-    from functools import reduce
-    numero = int(numero)
-    ref = obtener_respuesta(numero)["reference"]
-    estado = resultado.get("clasificacion")
-    if numero == 57:
-        coincide = estado == "inconsistente"
-        return {"status":"coincide" if coincide else "no_coincide",
-                "detail":"El solver real detectó inconsistencia." if coincide else
-                "El solver real no clasificó el sistema como inconsistente."}
-    if numero in (50, 58, 59, 60):
-        esperado = {
-            50: [Fraction(544,315), Fraction(494,105)],
-            58: [Fraction(2200,73), Fraction(5200,73), Fraction(100)],
-            59: [20,30,10],
-            60: [3000,3000,6000],
-        }[numero]
-        actual = resultado.get("solucion")
-        coincide = estado == "unica" and actual is not None and len(actual) == len(esperado)
-        if coincide:
-            coincide = all(isclose(float(a), float(e), rel_tol=1e-8, abs_tol=1e-8)
-                           for a,e in zip(actual, esperado))
-        return {"status":"coincide" if coincide else "no_coincide",
-                "detail":"La solución calculada por el solver coincide con la referencia."
-                if coincide else "La solución calculada por el solver difiere de la referencia.",
-                "actual":actual,"reference":esperado}
-    if numero in (51,52,53,54,55):
-        actual = resultado.get("matriz_original") or []
-        n = len(ref["coefficients"])
-        try:
-            import sympy as sp
-            A = sp.Matrix([[sp.Rational(str(v)) for v in row[:n]] for row in actual])
-            base = A.nullspace()
-            if not base:
-                return {"status":"no_coincide","detail":"El solver no encontró espacio nulo para el balanceo."}
-            vector = base[0]
-            denominador = sp.ilcm(*[v.q for v in vector])
-            enteros = [int(v*denominador) for v in vector]
-            divisor = reduce(gcd, [abs(v) for v in enteros if v])
-            enteros = [v//divisor for v in enteros]
-            if all(v <= 0 for v in enteros):
-                enteros = [-v for v in enteros]
-            esperado = ref["coefficients"]
-            coincide = enteros == esperado or enteros == [-v for v in esperado]
-            return {"status":"coincide" if coincide else "no_coincide",
-                    "detail":"El vector nulo normalizado del solver coincide con los coeficientes de referencia."
-                    if coincide else "El vector nulo del solver difiere de los coeficientes de referencia.",
-                    "actual":enteros,"reference":esperado}
-        except Exception as error:
-            return {"status":"no_comparable","detail":f"No se pudo normalizar el vector nulo: {error}"}
-    if numero == 56:
-        coincide = estado == "infinita" and verificar_referencia(56)["status"] == "verified"
-        return {"status":"coincide" if coincide else "no_coincide",
-                "detail":"El solver obtuvo una familia de flujos; la solución mínima de referencia satisface las cinco ecuaciones y la no negatividad."
-                if coincide else "La clasificación del solver o la verificación de flujos no coincide."}
-    return {"status":"no_comparable","detail":"No hay comparación configurada."}
+    """Compara las salidas de Gauss/Gauss-Jordan con el catálogo oficial."""
+    item = obtener_respuesta(numero)
+    n = int(numero)
+    status = resultado.get("clasificacion")
+    if n == 57:
+        ok = status == "inconsistente"
+        return {"status": "coincide" if ok else "no_coincide",
+                "detail": "El solver real clasificó el sistema completo como inconsistente."
+                if ok else "El solver real no detectó la inconsistencia del sistema completo."}
+    if n == 56:
+        # La solución paramétrica del solver debe admitir el mínimo no negativo documentado.
+        ref = [0, 50, 40, 50, 60, 0]
+        A = resultado["matriz_original"]
+        b = [50, -40, 0, -60, 50]
+        ok = status == "infinita" and _matvec(A, ref) == [Fraction(v) for v in b]
+        return {"status": "coincide" if ok else "no_coincide",
+                "detail": "La familia libre del solver contiene el flujo mínimo no negativo de referencia."
+                if ok else "La solución de referencia no satisface el sistema cargado por el solver."}
+    if n in (51,52,53,54,55):
+        rref = resultado.get("escalonada", [])
+        pivotes = resultado.get("pivotes", [])
+        vector = _normalizar_vector_nulo(rref, pivotes, len(item["species"]))
+        expected = item["coefficients"]
+        ok = vector == expected
+        return {"status": "coincide" if ok else "no_coincide",
+                "detail": "El vector nulo obtenido por Gauss-Jordan coincide con los coeficientes enteros mínimos."
+                if ok else "El vector nulo calculado no coincide con el vector estequiométrico de referencia.",
+                "actual": vector, "reference": expected}
+    if n in (50,58,59,60):
+        if status != "unica" or resultado.get("solucion") is None:
+            return {"status": "no_coincide", "detail": "El solver no obtuvo una solución única."}
+        actual = [Fraction(str(v)) for v in resultado["solucion"]]
+        if n == 50:
+            expected = [Fraction(item["subanswers"]["c"]["exact"]["x1"]),
+                        Fraction(item["subanswers"]["c"]["exact"]["x2"])]
+        elif n == 58:
+            expected = [Fraction(item["solution"][k]) for k in
+                        ("combustibles_y_energia","manufactura","servicios")]
+        elif n == 59:
+            expected = [Fraction(item["solution"][k]) for k in ("x1","x2","x3")]
+        else:
+            expected = [Fraction(item["solution"][k]) for k in ("x1","x2","x3")]
+        ok = len(actual) == len(expected) and all(
+            abs(float(a-e)) <= 1e-8 for a,e in zip(actual, expected))
+        return {"status": "coincide" if ok else "no_coincide",
+                "detail": "La solución real del solver coincide con la referencia."
+                if ok else "La solución real del solver difiere de la referencia.",
+                "actual": actual, "reference": expected}
+    return {"status": "no_comparable", "detail": "Sin comparación configurada."}
