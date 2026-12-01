@@ -173,7 +173,7 @@ def verificar_continuidad(expresion, a, b):
         )
 
 
-def metodo_biseccion(funcion, a, b, tolerancia, max_iteraciones):
+def metodo_biseccion(funcion, a, b, tolerancia, max_iteraciones, tolerancia_porcentual=False, iteraciones_fijas=None, incluir_signo_producto=False):
     """Aproxima una raíz mediante el Método de Bisección.
     Divide el intervalo y conserva la mitad con cambio de signo.
     Registra iteraciones, errores y comparación con SciPy.
@@ -198,6 +198,14 @@ def metodo_biseccion(funcion, a, b, tolerancia, max_iteraciones):
 
     if max_iteraciones < 1:
         raise ValueError("Debe permitir al menos una iteración.")
+    if iteraciones_fijas not in (None, ""):
+        try:
+            iteraciones_fijas = int(iteraciones_fijas)
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError("Las iteraciones fijas deben ser un entero.") from None
+        if not 1 <= iteraciones_fijas <= max_iteraciones:
+            raise ValueError("Las iteraciones fijas deben estar entre 1 y el máximo permitido.")
+        max_iteraciones = iteraciones_fijas
 
     # Interpretar la función y comprobar su continuidad.
     expresion = convertir_funcion(funcion)
@@ -210,13 +218,15 @@ def metodo_biseccion(funcion, a, b, tolerancia, max_iteraciones):
     # Calcular la cantidad teórica de iteraciones necesarias.
     # Fórmula: n = ceil(log2((b - a) / tolerancia)).
     ancho_inicial = b - a
-    n_teorico = max(0, math.ceil(math.log2(ancho_inicial / tolerancia)))
+    n_teorico = (None if tolerancia_porcentual else max(0, math.ceil(math.log2(ancho_inicial / tolerancia))))
 
     # Almacenar los datos que utilizará la interfaz para mostrar resultados.
     resultado = {
         "funcion": funcion,
         "intervalo_inicial": (a, b),
         "tolerancia": tolerancia,
+        "tolerancia_porcentual": bool(tolerancia_porcentual),
+        "iteraciones_fijas": iteraciones_fijas,
         "iteraciones_teoricas": n_teorico,
         "iteraciones_realizadas": 0,
         "tabla": [],
@@ -291,7 +301,7 @@ def metodo_biseccion(funcion, a, b, tolerancia, max_iteraciones):
         # Calcular el error relativo cuando se encuentra definido.
         error_relativo = (
             None if xr_anterior is None or xr == 0
-            else abs((xr - xr_anterior) / xr)
+            else abs((xr - xr_anterior) / xr) * (100 if tolerancia_porcentual else 1)
         )
 
         # Registrar los valores de la iteración antes de modificar el intervalo.
@@ -306,12 +316,13 @@ def metodo_biseccion(funcion, a, b, tolerancia, max_iteraciones):
             "eb": eb,
             "ea": error_aproximado,
             "error_relativo": error_relativo,
+            "signo_fa_fr": ("+" if fa * fr > 0 else "-" if fa * fr < 0 else "0") if incluir_signo_producto else None,
         })
 
         # Actualizar la aproximación y los resultados de la iteración.
         resultado["raiz"] = xr
         resultado["valor_funcion"] = fr
-        resultado["error"] = eb
+        resultado["error"] = error_relativo if tolerancia_porcentual else eb
         resultado["iteraciones_realizadas"] = k
 
         # Criterio de parada 1: se encontró una raíz exacta.
@@ -320,8 +331,12 @@ def metodo_biseccion(funcion, a, b, tolerancia, max_iteraciones):
             break
 
         # Criterio de parada 2: la cota del error cumple la tolerancia.
-        if eb <= tolerancia:
-            resultado["estado"] = "Tolerancia alcanzada correctamente."
+        criterio_cumplido = (
+            error_relativo is not None and error_relativo <= tolerancia
+            if tolerancia_porcentual else eb <= tolerancia
+        )
+        if criterio_cumplido and iteraciones_fijas is None:
+            resultado["estado"] = "Tolerancia porcentual alcanzada correctamente." if tolerancia_porcentual else "Tolerancia alcanzada correctamente."
             break
 
         # Mantener la mitad del intervalo donde existe cambio de signo.
@@ -333,6 +348,11 @@ def metodo_biseccion(funcion, a, b, tolerancia, max_iteraciones):
         # Conservar el punto medio para el siguiente cálculo del error.
         xr_anterior = xr
 
+    # Una cantidad fijada por la guía prevalece sobre la parada por tolerancia.
+    if iteraciones_fijas is not None and resultado["iteraciones_realizadas"] == iteraciones_fijas:
+        ultimo = resultado["tabla"][-1] if resultado["tabla"] else {}
+        cumple = (ultimo.get("error_relativo") is not None and ultimo["error_relativo"] <= tolerancia) if tolerancia_porcentual else resultado["error"] is not None and resultado["error"] <= tolerancia
+        resultado["estado"] = f"Se completaron exactamente {iteraciones_fijas} iteraciones fijadas por la guía. " + ("La tolerancia se alcanzó." if cumple else "La tolerancia no se alcanzó.")
     # Informar si se agotaron las iteraciones sin cumplir la tolerancia.
     if not resultado["estado"]:
         resultado["estado"] = (
