@@ -1885,7 +1885,7 @@ class CalculadoraAlgebraLineal:
                 formula = "A·B − Bᵀ"
                 explicacion = "Primero se calcula A·B y Bᵀ; finalmente se resta Bᵀ al producto."
             elif op == "(A − 5/3 B) · C":
-                cinco_tercios = Fraction(5, 3)
+                cinco_tercios = leer_fraccion("5/3")
                 diferencia = restar_matrices(a, multiplicar_matriz_escalar(b, cinco_tercios))
                 resultado = multiplicar_matrices(diferencia, c)
                 producto = diferencia
@@ -1894,7 +1894,7 @@ class CalculadoraAlgebraLineal:
                 formula = "(A − 5/3 B) · C"
                 explicacion = "Se conserva la fracción exacta 5/3. Primero se calcula A − (5/3)B y después se multiplica por C."
             elif op == "A · (B − 1/2 C)":
-                mitad_c = multiplicar_matriz_escalar(c, Fraction(1, 2))
+                mitad_c = multiplicar_matriz_escalar(c, leer_fraccion("1/2"))
                 diferencia = restar_matrices(b, mitad_c)
                 resultado = multiplicar_matrices(a, diferencia)
                 producto = diferencia
