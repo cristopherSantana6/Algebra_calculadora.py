@@ -3981,6 +3981,9 @@ class CalculadoraAlgebraLineal:
                 + detalle_comparacion
             )
             explicacion += "\n\n" + detalle_comparacion
+            cargador = getattr(self, "_ventana_cargador_ejercicios", None)
+            if cargador is not None and cargador.winfo_exists():
+                cargador.actualizar_resultado_solver(comparacion_referencia, resultado)
 
         metricas = [
             ("Tipo de sistema", "Homogéneo" if homogeneo else "Heterogéneo"),
