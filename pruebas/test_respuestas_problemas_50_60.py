@@ -14,26 +14,30 @@ class TestRespuestasAplicadas(unittest.TestCase):
         for numero in range(50, 61):
             item = obtener_respuesta(numero)
             self.assertTrue(item["topic"])
-            self.assertTrue(item["model"])
-            self.assertTrue(item["method"])
-            self.assertTrue(item["development"])
-            self.assertTrue(item["reference"])
-            self.assertTrue(item["interpretation"])
-            self.assertTrue(item["verification"])
-            self.assertIn("RESPUESTA DE REFERENCIA", texto_respuesta(item))
+            self.assertTrue(item["type"])
+            self.assertIn("Respuesta de referencia", texto_respuesta(item))
+            self.assertIn("Método:", texto_respuesta(item))
+            self.assertIn("Verificación independiente", texto_respuesta(item))
 
-    def test_verificaciones_independientes_no_quimicas(self):
-        for numero in (50, 56, 57, 58, 59, 60):
-            resultado = verificar_referencia(numero)
-            self.assertIn(resultado["status"], ("verified", "inconsistent"), msg=str(numero))
+    def test_verificaciones_independientes(self):
+        for numero in (50, 51, 52, 53, 54, 55, 56, 58, 59, 60):
+            with self.subTest(ejercicio=numero):
+                self.assertEqual(verificar_referencia(numero)["status"], "verified")
         self.assertEqual(verificar_referencia(57)["status"], "inconsistent")
 
-    def test_balanceos_quimicos(self):
+    def test_balanceos_quimicos_conservan_atomos_y_carga(self):
         for numero in (51, 52, 53, 54, 55):
-            resultado = verificar_referencia(numero)
-            self.assertEqual(resultado["status"], "verified", msg=f"{numero}: {resultado}")
+            with self.subTest(ejercicio=numero):
+                self.assertEqual(verificar_referencia(numero)["status"], "verified")
+        self.assertIn("charge", obtener_respuesta(53)["verification"])
 
-    def test_fuera_de_rango_no_se_presenta_como_respuesta(self):
+    def test_casos_56_57_58_preservan_particularidades(self):
+        self.assertIn("x2 >= 50", verificar_referencia(56)["constraints"])
+        self.assertEqual(verificar_referencia(57)["status"], "inconsistent")
+        self.assertIn("P^T p = p", obtener_respuesta(58)["equilibrium_convention"])
+        self.assertIn("confirmar", obtener_respuesta(58)["interpretation"].lower())
+
+    def test_fuera_de_rango(self):
         self.assertIsNone(obtener_respuesta(49))
         self.assertIsNone(obtener_respuesta(61))
 
