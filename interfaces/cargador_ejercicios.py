@@ -23,6 +23,7 @@ class CargadorEjercicios(tk.Toplevel):
         self.opciones_apartado = []
         self._respuesta_visible = False
         self._ultimo_id_respuesta = None
+        self._texto_referencia_actual = ""
         self._construir()
         self.numero.trace_add("write", self._numero_cambiado)
         self.protocol("WM_DELETE_WINDOW", self.destroy)
@@ -116,7 +117,8 @@ class CargadorEjercicios(tk.Toplevel):
         self.boton_razonamiento.pack(fill="x", pady=(5, 4))
         self.texto_razonamiento.configure(state="normal")
         self.texto_razonamiento.delete("1.0", "end")
-        self.texto_razonamiento.insert("1.0", texto_respuesta(item))
+        self._texto_referencia_actual = texto_respuesta(item)
+        self.texto_razonamiento.insert("1.0", self._texto_referencia_actual)
         self.texto_razonamiento.configure(state="disabled")
         comprobacion = verificar_referencia(numero)
         estado = comprobacion.get("status", "not_implemented")
@@ -133,6 +135,44 @@ class CargadorEjercicios(tk.Toplevel):
             self._respuesta_visible = True
             self.marco_razonamiento.pack(fill="both", expand=True, pady=(5, 8))
             self.boton_razonamiento.configure(text="− Ocultar respuesta y razonamiento")
+
+    def actualizar_resultado_solver(self, comparacion, resultado):
+        """Añade al razonamiento el resultado que devolvió el algoritmo ejecutado."""
+        item = obtener_respuesta(self.registro_actual["id"])
+        lineas = [
+            "",
+            "RESULTADO DE EJECUCIÓN REAL",
+            "Método ejecutado: " + str(resultado.get("metodo", "Gauss-Jordan")),
+            "Clasificación del solver: " + str(resultado.get("clasificacion", "no disponible")),
+        ]
+        solucion = resultado.get("solucion")
+        if solucion is not None:
+            variables = self.registro_actual.get("payload", {}).get("variables") or []
+            if not variables and item.get("id") in (51,52,53,54,55):
+                variables = item.get("species", [])
+            if not variables and item.get("id") == 58:
+                variables = item.get("sectors", [])
+            for i, valor in enumerate(solucion):
+                nombre = variables[i] if i < len(variables) else f"x{i+1}"
+                lineas.append(f"{nombre} = {valor}")
+        elif comparacion.get("actual") is not None:
+            lineas.append("Vector calculado: " + str(comparacion["actual"]))
+        elif item["id"] == 56:
+            lineas.append("Familia paramétrica: " + str(item["general_solution"]))
+            lineas.append("Punto mínimo de referencia comprobado: x1=0, x2=50, x3=40, x4=50, x5=60, x6=0")
+        lineas += [
+            "Comparación con referencia: " + str(comparacion.get("status", "no disponible")).upper(),
+            comparacion.get("detail", ""),
+        ]
+        self.texto_razonamiento.configure(state="normal")
+        self.texto_razonamiento.delete("1.0", "end")
+        self.texto_razonamiento.insert("1.0", self._texto_referencia_actual + "\n\n" + "\n".join(lineas))
+        self.texto_razonamiento.configure(state="disabled")
+        self.etiqueta_comparacion.configure(
+            text="Resultado del solver: "
+            + ("coincide con la referencia." if comparacion.get("status") == "coincide"
+               else "no coincide con la referencia; revisar.")
+        )
 
     def _cargar_problema_aplicado(self, numero):
         try:
