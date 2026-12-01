@@ -1,12 +1,14 @@
 """Vista Testeo: carga un ejercicio de la guía por su número y lo resuelve en su pantalla.
 
 No calcula nada: escribe los datos en las casillas de cada módulo y pulsa su botón.
+Si el ejercicio tiene varias partes, recoge el resultado de cada una y los muestra juntos.
 """
 
 import tkinter as tk
 from tkinter import messagebox, ttk
 
 from interfaces.componentes.tarjeta import Tarjeta
+from interfaces.ventana_matriz import crear_matriz_visual, crear_vector_visual
 from modulos.modulo_testeo import EJERCICIOS
 
 
@@ -23,7 +25,7 @@ def _rellenar(entradas, matriz):
 
 
 class VistaTesteo:
-    """Pantalla con el número de ejercicio y un botón por cada parte que se puede cargar."""
+    """Pantalla con el número de ejercicio y un solo botón que lo resuelve completo."""
 
     def __init__(self, app):
         self.app = app
@@ -39,7 +41,7 @@ class VistaTesteo:
         izquierda = Tarjeta(self.marco, "Testeo",
                             "Ejemplos de la guía de ejercicios. Escriba un número del 1 al 131.")
         izquierda.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
-        derecha = Tarjeta(self.marco, "Ejercicio", "Cada botón carga los datos y los resuelve.")
+        derecha = Tarjeta(self.marco, "Ejercicio", "Un solo botón resuelve el ejercicio completo.")
         derecha.grid(row=0, column=1, sticky="nsew", padx=(10, 0))
 
         ttk.Label(izquierda, text="Número de ejercicio", style="CardSubtitle.TLabel").pack(
@@ -87,9 +89,85 @@ class VistaTesteo:
         if ejercicio["nota"]:
             ttk.Label(self.panel, text=ejercicio["nota"], style="AnalysisBody.TLabel",
                       wraplength=560, justify="left").pack(anchor="w", pady=(0, 8))
-        for etiqueta, tipo, datos in ejercicio["partes"]:
-            ttk.Button(self.panel, text=etiqueta, style="Accent.TButton",
-                       command=lambda t=tipo, d=datos: self.cargar(t, d)).pack(fill="x", pady=3)
+        ttk.Button(self.panel, text="Resolver ejercicio", style="Accent.TButton",
+                   command=self.resolver).pack(fill="x", pady=3)
+        self.resultados = ttk.Frame(self.panel, style="Card.TFrame")
+        self.resultados.pack(fill="both", expand=True, pady=(8, 0))
+
+    def resolver(self):
+        """Una sola parte: abre su pantalla resuelta. Varias: las calcula todas y las resume aquí."""
+        numero = self._numero_valido()
+        if numero is None:
+            return
+        partes = EJERCICIOS[numero]["partes"]
+        if len(partes) == 1:
+            self.cargar(partes[0][1], partes[0][2])
+            return
+        # Se pregunta una sola vez por la sesión nueva, antes de empezar.
+        if any(tipo == "matriz" for _, tipo, _d in partes) and self.app.base_matrices.definidas:
+            self.app.nueva_sesion()
+            if self.app.base_matrices.definidas:
+                return
+        resumen = [(etiqueta, tipo, datos, self._capturar(tipo, datos)) for etiqueta, tipo, datos in partes]
+        self.app.mostrar_vista("testeo")
+        self._mostrar_resumen(resumen)
+
+    def _capturar(self, tipo, datos):
+        """Resuelve una parte en su pantalla y devuelve lo que esta iba a mostrar (None si falló)."""
+        capturado = []
+        # Cada pantalla entrega su resultado a un método «mostrar»: se intercepta mientras se calcula.
+        espias = [(self.app, "mostrar_analisis_completo",
+                   lambda d, ir_a_resultados=True: capturado.append(d))]
+        if tipo == "posicional":
+            espias.append((self.app.metodos_numericos, "mostrar_resultado_posicional",
+                           lambda d, _procedimiento: capturado.append({"metricas": [
+                               ("Número decimal", d["numero_decimal"]),
+                               ("Número binario", d["numero_binario"])]})))
+        elif tipo == "errores":
+            espias.append((self.app.metodos_numericos.errores_numericos, "_mostrar",
+                           lambda _titulo, lineas, _explicacion, figura=None:
+                           capturado.append({"veredicto": "\n".join(lineas)})))
+        for objeto, nombre, espia in espias:
+            setattr(objeto, nombre, espia)
+        try:
+            self.cargar(tipo, datos)
+        finally:
+            # Al borrar el atributo de la instancia vuelve a usarse el método original.
+            for objeto, nombre, _espia in espias:
+                delattr(objeto, nombre)
+        return capturado[-1] if capturado else None
+
+    def _mostrar_resumen(self, resumen):
+        """Dibuja en una sola lista desplazable el resultado de todas las partes."""
+        for widget in self.resultados.winfo_children():
+            widget.destroy()
+        interior = self.app._crear_area_desplazable(self.resultados)
+        for etiqueta, tipo, datos, resultado in resumen:
+            tarjeta = self.app._agregar_seccion_analisis(interior, etiqueta)
+            if resultado is None:
+                ttk.Label(tarjeta, text="Sin resultado: el motivo se indicó en el aviso (p. ej., la matriz no tiene inversa).",
+                          style="StatusBad.TLabel", padding=6).pack(anchor="w")
+            else:
+                self._dibujar_resultado(tarjeta, resultado)
+            ttk.Button(tarjeta, text="Ver procedimiento", style="Op.TButton",
+                       command=lambda t=tipo, d=datos: self.cargar(t, d)).pack(anchor="e", pady=(4, 0))
+
+    def _dibujar_resultado(self, tarjeta, resultado):
+        """Escribe la conclusión y la matriz o el vector final de una parte."""
+        lineas = [resultado.get("veredicto", "")]
+        lineas += [f"{nombre}: {valor}" for nombre, valor in resultado.get("metricas", [])
+                   if nombre in ("Solución", "Libres", "Número decimal", "Número binario")]
+        lineas.append(resultado.get("solucion_general", ""))
+        ttk.Label(tarjeta, text="\n".join(x for x in lineas if x), style="AnalysisBody.TLabel",
+                  wraplength=520, justify="left").pack(anchor="w", pady=(4, 4))
+        # El último paso con matriz o vector es el resultado final.
+        for paso in reversed(resultado.get("pasos_visuales", [])):
+            if paso.get("matriz") is not None:
+                crear_matriz_visual(tarjeta, paso["matriz"], paso.get("numero_variables")).pack(pady=4)
+                return
+            if paso.get("vector") is not None:
+                crear_vector_visual(tarjeta, paso["vector"], paso.get("vector_titulo")).pack(pady=4)
+                return
 
     def cargar(self, tipo, datos):
         """Abre la pantalla que corresponde, escribe los datos y calcula."""
