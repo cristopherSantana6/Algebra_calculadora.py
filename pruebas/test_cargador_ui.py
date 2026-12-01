@@ -228,6 +228,36 @@ class TestCargaEnFormularioReal(unittest.TestCase):
         dialogo.destroy()
         self.root.update_idletasks()
 
+
+    def test_solver_real_y_comparacion_individual_para_50_a_60(self):
+        dialogo = CargadorEjercicios(self.app)
+        self.app._ventana_cargador_ejercicios = dialogo
+        resultados = {}
+        for numero in range(50, 61):
+            with self.subTest(ejercicio=numero):
+                dialogo.numero.set(str(numero))
+                self.root.update()
+                self.assertEqual(self.app.ejercicio_cargado["id"], numero)
+                self.assertTrue(self.app.ejercicio_cargado_payload)
+                self.app.resolver_jordan()
+                resultado = self.app.ultimo_resultado
+                self.assertIsNotNone(resultado)
+                from integracion.respuestas_problemas import comparar_resultado_solver
+                comparacion = comparar_resultado_solver(numero, resultado)
+                self.assertEqual(
+                    comparacion["status"], "coincide",
+                    msg=f"Ejercicio {numero}: {comparacion}",
+                )
+                texto = dialogo.texto_razonamiento.get("1.0", "end")
+                self.assertIn("RESULTADO DE EJECUCIÓN REAL", texto)
+                self.assertIn("COINCIDE", texto)
+                resultados[numero] = comparacion["status"]
+        self.assertEqual(set(resultados), set(range(50, 61)))
+        dialogo.destroy()
+        self.root.update_idletasks()
+        self.app._ventana_cargador_ejercicios = None
+
+
     def test_razonamiento_no_aparece_en_ejercicios_convencionales_y_no_pierde_datos(self):
         dialogo = CargadorEjercicios(self.app)
         dialogo.numero.set("50")
