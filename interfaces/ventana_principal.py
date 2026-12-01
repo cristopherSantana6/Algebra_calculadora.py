@@ -740,7 +740,10 @@ class CalculadoraAlgebraLineal:
         self.sidebar.pack_propagate(False)
 
         ttk.Label(self.sidebar, text="ESTUDIO", style="Sidebar.TLabel", font=("Segoe UI", 9, "bold" )).pack(anchor="w", pady=(0, 2))
-        ttk.Label(self.sidebar, text="Álgebra Lineal", style="SidebarTitle.TLabel").pack(anchor="w", pady=(0, 12))
+        # El título es el acceso a Testeo (no tiene botón propio en el menú).
+        self.etiqueta_acceso_testeo = ttk.Label(self.sidebar, text="Álgebra Lineal", style="SidebarTitle.TLabel")
+        self.etiqueta_acceso_testeo.pack(anchor="w", pady=(0, 12))
+        self.etiqueta_acceso_testeo.bind("<Button-1>", lambda _e: self.mostrar_vista("testeo"))
 
         self.boton_ampliar_sidebar = ttk.Button(
             self.sidebar, text="»  Ampliar menú", style="Sidebar.TButton",
@@ -809,9 +812,6 @@ class CalculadoraAlgebraLineal:
         self.boton_resultados.pack(fill="x", pady=3)
         self.botones_sidebar["resultados"] = self.boton_resultados
 
-        self.boton_testeo = ttk.Button(self.sidebar, text="▶   Testeo", style="Sidebar.TButton", command=lambda: self.mostrar_vista("testeo"))
-        self.boton_testeo.pack(fill="x", pady=3)
-        self.botones_sidebar["testeo"] = self.boton_testeo
 
         ttk.Separator(self.sidebar).pack(fill="x", pady=22)
 
