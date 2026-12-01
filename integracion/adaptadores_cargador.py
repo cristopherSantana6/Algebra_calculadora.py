@@ -419,14 +419,52 @@ def preparar_ejercicio(app, registro):
         _validar_matriz(plan_sistema[0], "Matriz A")
         _validar_vector(plan_sistema[1], "Vector b", esperado=len(plan_sistema[0]))
 
-    if solver in ("bisection", "newton_raphson"):
-        required = ("function", "tolerance_percent")
+    if solver == "bisection":
+        required = ("function", "a", "b", "tolerance_percent", "max_iterations")
         for key in required:
             if key not in payload:
                 raise ValueError(f"El payload no incluye {key}.")
+        try:
+            a, b = float(payload["a"]), float(payload["b"])
+            tolerancia, limite = float(payload["tolerance_percent"]), int(payload["max_iterations"])
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError("Bisección requiere límites, tolerancia y máximo numéricos.") from None
+        if not a < b or tolerancia <= 0 or limite < 1:
+            raise ValueError("Bisección requiere a < b, tolerancia positiva y al menos una iteración.")
+        if not str(payload["function"]).strip():
+            raise ValueError("La función de Bisección no puede estar vacía.")
+
+    if solver == "newton_raphson":
+        required = ("function", "initial_guess", "tolerance_percent")
+        for key in required:
+            if key not in payload:
+                raise ValueError(f"El payload no incluye {key}.")
+        try:
+            inicial = float(payload["initial_guess"])
+            tolerancia = float(payload["tolerance_percent"])
+            limite = int(payload.get("max_iterations") or payload.get("fixed_iterations") or 100)
+            fijas = payload.get("fixed_iterations")
+            fijas = None if fijas in (None, "") else int(fijas)
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError("Newton-Raphson requiere valor inicial, tolerancia e iteraciones válidas.") from None
+        if tolerancia <= 0 or limite < 1 or (fijas is not None and not 1 <= fijas <= limite):
+            raise ValueError("Newton-Raphson requiere tolerancia e iteraciones positivas.")
+        if not str(payload["function"]).strip():
+            raise ValueError("La función de Newton-Raphson no puede estar vacía.")
+
     if solver in ("jacobi", "gauss_seidel"):
-        _validar_matriz(payload.get("A"), "Matriz A")
-        _validar_vector(payload.get("b"), "Vector b", esperado=len(payload["A"]))
+        A = payload.get("A")
+        _validar_matriz(A, "Matriz A")
+        if len(A) != len(A[0]):
+            raise ValueError("Jacobi y Gauss-Seidel requieren una matriz cuadrada.")
+        _validar_vector(payload.get("b"), "Vector b", esperado=len(A))
+        _validar_vector(payload.get("initial", [0] * len(A)), "Aproximación inicial", esperado=len(A))
+        try:
+            if float(payload["tolerance_percent"]) <= 0:
+                raise ValueError
+            int(payload.get("max_iterations") or 100)
+        except (KeyError, TypeError, ValueError, OverflowError):
+            raise ValueError("Los métodos iterativos requieren tolerancia positiva y máximo válido.") from None
 
     module = SOLVER_TO_MODULE[solver]
     if plan_sistema is not None:
