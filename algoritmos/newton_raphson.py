@@ -3,13 +3,14 @@ import math
 import sympy as sp
 
 
-def resolver_newton_raphson(expresion, x0, tolerancia=1e-6, max_iteraciones=100):
+def resolver_newton_raphson(expresion, x0, tolerancia=1e-6, max_iteraciones=100, iteraciones_fijas=None):
     """Calcula una raíz aproximada y devuelve el procedimiento de cada iteración."""
     try:
         inicial, tol, limite = float(x0), float(tolerancia), int(max_iteraciones)
+        fijas = None if iteraciones_fijas in (None, "", 0) else int(iteraciones_fijas)
     except (TypeError, ValueError, OverflowError):
         raise ValueError("Revise el valor inicial, la tolerancia y las iteraciones.") from None
-    if not all(math.isfinite(v) for v in (inicial, tol)) or tol <= 0 or limite <= 0:
+    if not all(math.isfinite(v) for v in (inicial, tol)) or tol <= 0 or limite <= 0 or (fijas is not None and fijas <= 0):
         raise ValueError("La tolerancia y el máximo de iteraciones deben ser positivos; x0 debe ser finito.")
 
     x = sp.Symbol("x", real=True)
@@ -56,9 +57,15 @@ def resolver_newton_raphson(expresion, x0, tolerancia=1e-6, max_iteraciones=100)
                           "xnext": siguiente, "error": error,
                           "tipo": tipo_error, "residuo": residuo})
             actual = siguiente
-            if error <= tol and residuo <= tol:
+            if fijas is None and error <= tol and residuo <= tol:
                 estado = "Convergencia alcanzada."
                 break
+    if fijas is not None and len(filas) == fijas:
+        estado = "Se completaron exactamente las iteraciones fijadas por el ejercicio."
+        if filas[-1]["error"] <= tol and filas[-1]["residuo"] <= tol:
+            estado += " La tolerancia también se alcanzó."
+        else:
+            estado += " La tolerancia no se alcanzó dentro de ese número de pasos."
     return {
         "funcion": f_expr,
         "derivada": df_expr,
@@ -66,6 +73,7 @@ def resolver_newton_raphson(expresion, x0, tolerancia=1e-6, max_iteraciones=100)
         "aproximacion": actual,
         "iteraciones": len(filas),
         "max_iteraciones": limite,
+        "iteraciones_fijas": fijas,
         "error": filas[-1]["error"] if filas else None,
         "tipo_error": filas[-1]["tipo"] if filas else "No calculado",
         "residuo": abs(evaluar(f, actual)),
