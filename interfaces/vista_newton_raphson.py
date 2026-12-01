@@ -190,7 +190,8 @@ class VistaNewtonRaphson:
                 self.funcion.get().strip(),
                 self.x0.get().strip(),
                 self.tolerancia.get().strip(),
-                self.max_iteraciones.get().strip()
+                self.max_iteraciones.get().strip(),
+                self.iteraciones_fijas
             )
         except (ValueError, TypeError, OverflowError) as error:
             messagebox.showerror(
