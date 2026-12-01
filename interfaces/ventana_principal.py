@@ -3787,7 +3787,53 @@ class CalculadoraAlgebraLineal:
         ).pack(anchor="center")
         return marco
 
+    def _resolver_parametro_ejercicio(self):
+        """Resuelve simbólicamente el parámetro h del ejercicio 43."""
+        registro = getattr(self, "ejercicio_cargado", None) or {}
+        if registro.get("solver") != "parameter_linear_combination":
+            return False
+        from integracion.parametricos import resolver_parametro_generado
+        payload = registro["payload"]
+        resultado = resolver_parametro_generado(
+            payload["vectors"], payload["target"]
+        )
+        matriz = [
+            [str(resultado["matriz_columnas"][i, j])
+             for j in range(resultado["matriz_columnas"].cols)]
+            for i in range(resultado["matriz_columnas"].rows)
+        ]
+        objetivo = [str(v) for v in resultado["objetivo_compatible"]]
+        coeficientes = [str(v) for v in resultado["coeficientes"]]
+        self.mostrar_analisis_completo({
+            "tipo": "Pertenencia a espacio generado con parámetro",
+            "veredicto": f"El valor requerido es h = {resultado['valor']}.",
+            "positivo": True,
+            "metricas": [
+                ("Parámetro", "h"),
+                ("Valor compatible", str(resultado["valor"])),
+                ("Coeficientes", "(" + ", ".join(coeficientes) + ")"),
+                ("Dimensión del objetivo", len(objetivo)),
+            ],
+            "explicacion": (
+                "Se construye la matriz con los vectores como columnas. "
+                "La compatibilidad exige que el objetivo pertenezca al espacio columna; "
+                "se calcula el espacio nulo izquierdo y se imponen sus condiciones "
+                "de ortogonalidad sobre el vector objetivo. Después se sustituyen "
+                "en el sistema las condiciones obtenidas para expresar los coeficientes.\n\n"
+                f"Objetivo compatible: ({', '.join(objetivo)}).\n"
+                f"Coeficientes de la combinación: ({', '.join(coeficientes)})."
+            ),
+            "pasos_visuales": [{
+                "titulo": "Matriz de vectores generadores",
+                "matriz": matriz,
+                "numero_variables": len(payload["vectors"]),
+            }],
+        }, ir_a_resultados=False)
+        return True
+
     def resolver(self):
+        if self._resolver_parametro_ejercicio():
+            return
         matriz_original = self.leer_matriz()
         if matriz_original is None:
             return
@@ -3825,6 +3871,8 @@ class CalculadoraAlgebraLineal:
         self.mostrar_vista("resultados")
 
     def resolver_jordan(self):
+        if self._resolver_parametro_ejercicio():
+            return
         matriz_original = self.leer_matriz()
         if matriz_original is None:
             return
