@@ -1663,7 +1663,7 @@ class CalculadoraAlgebraLineal:
         operaciones = ttk.Frame(izquierda, style="Card.TFrame")
         operaciones.pack(fill="x", pady=(6, 0))
         self.botones_operacion = {}
-        filas_de_grupos = [[0], [1, 2], [3, 4], [5]]
+        filas_de_grupos = [[0], [1, 2], [3, 4], [5], [6]]
         for indices in filas_de_grupos:
             marco_fila = ttk.Frame(operaciones, style="Card.TFrame")
             marco_fila.pack(fill="x", anchor="w")
