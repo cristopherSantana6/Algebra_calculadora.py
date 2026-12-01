@@ -92,6 +92,70 @@ class CargadorEjercicios(tk.Toplevel):
         self.etiqueta_comparacion.pack(fill="x", anchor="w", pady=(5, 0))
         ttk.Label(self, textvariable=self.estado, wraplength=390).pack(anchor="w")
 
+    def _numero_cambiado(self, *_):
+        texto = self.numero.get().strip()
+        if len(texto) == 2 and texto.isdigit() and 50 <= int(texto) <= 60:
+            numero = int(texto)
+            if self._ultimo_id_respuesta != numero:
+                self._ultimo_id_respuesta = numero
+                self._cargar_problema_aplicado(numero)
+        elif texto == "":
+            self._ultimo_id_respuesta = None
+
+    def _alternar_razonamiento(self):
+        self._respuesta_visible = not self._respuesta_visible
+        if self._respuesta_visible:
+            self.marco_razonamiento.pack(fill="both", expand=True, pady=(5, 8))
+            self.boton_razonamiento.configure(text="− Ocultar respuesta y razonamiento")
+        else:
+            self.marco_razonamiento.pack_forget()
+            self.boton_razonamiento.configure(text="＋ Respuesta y razonamiento")
+
+    def _mostrar_razonamiento(self, numero):
+        item = obtener_respuesta(numero)
+        self.boton_razonamiento.pack(fill="x", pady=(5, 4))
+        self.texto_razonamiento.configure(state="normal")
+        self.texto_razonamiento.delete("1.0", "end")
+        self.texto_razonamiento.insert("1.0", texto_respuesta(item))
+        self.texto_razonamiento.configure(state="disabled")
+        comprobacion = verificar_referencia(numero)
+        estado = comprobacion.get("status", "not_implemented")
+        etiquetas = {
+            "verified": "Verificación independiente de referencia: correcta.",
+            "inconsistent": "Verificación independiente: el sistema es inconsistente.",
+            "failed": "ADVERTENCIA: la verificación independiente no coincide.",
+        }
+        nota = etiquetas.get(estado, "Verificación independiente no disponible.")
+        if numero == 58:
+            nota += " Convención de matriz pendiente de confirmación docente."
+        self.etiqueta_comparacion.configure(text=nota)
+        if not self._respuesta_visible:
+            self._respuesta_visible = True
+            self.marco_razonamiento.pack(fill="both", expand=True, pady=(5, 8))
+            self.boton_razonamiento.configure(text="− Ocultar respuesta y razonamiento")
+
+    def _cargar_problema_aplicado(self, numero):
+        try:
+            registro = obtener_ejercicio(numero)
+            if registro.get("transcription_status") not in (
+                "transcribed_from_guide", "transcribed_visual_confirmed"
+            ):
+                self.estado.set("Carga bloqueada: el ejercicio requiere revisión del catálogo.")
+                return
+            registro = payload_para_solver(obtener_respuesta(numero), registro)
+            self.registro_actual = registro
+            self._mostrar_registro()
+            self.opciones_apartado = []
+            self.marco_apartados.pack_forget()
+            if self._cargar_registro(registro):
+                self._mostrar_razonamiento(numero)
+                self.estado.set(
+                    f"Ejercicio {numero}: datos cargados automáticamente. "
+                    "La respuesta de referencia no sustituye el cálculo real."
+                )
+        except (ValueError, FileNotFoundError, KeyError, TypeError) as error:
+            self.estado.set(f"No se pudo cargar el problema aplicado: {error}")
+
     @staticmethod
     def _validar_entrada(valor):
         return valor == "" or (valor.isdigit() and len(valor) <= 3)
@@ -189,6 +253,12 @@ class CargadorEjercicios(tk.Toplevel):
             self._mostrar_registro()
             return
 
+        if 50 <= numero <= 60:
+            registro = payload_para_solver(obtener_respuesta(numero), registro)
+            self._mostrar_razonamiento(numero)
+        else:
+            self.boton_razonamiento.pack_forget()
+            self.marco_razonamiento.pack_forget()
         self.registro_actual = registro
         self._mostrar_registro()
         self.opciones_apartado = self._obtener_opciones_apartado(registro)
