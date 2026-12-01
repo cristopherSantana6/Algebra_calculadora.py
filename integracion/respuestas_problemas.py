@@ -8,6 +8,8 @@ from fractions import Fraction
 from functools import reduce
 from math import gcd
 from pathlib import Path
+from catalogo_ejercicios import obtener_ejercicio
+from integracion.presentacion_cargador import traducir_datos_es, etiqueta_tipo_respuesta, presentar_ejercicio
 
 RUTA = Path(__file__).resolve().parent.parent / "datos" / "respuestas_problemas_50_60_solver.json"
 
@@ -139,60 +141,78 @@ def verificar_referencia(numero):
     return {"status": "not_implemented"}
 
 
+def _datos_legibles(valor):
+    return json.dumps(traducir_datos_es(valor), ensure_ascii=False, indent=2)
+
+
 def texto_respuesta(item):
+    """Desarrollo en español; distingue la referencia del método recomendado."""
     n = item["id"]
-    lines = [f"Problema {n} — {item['topic']}", f"Tipo: {item['type']}"]
+    tipo_es = etiqueta_tipo_respuesta(item["type"])
+    lines = [f"Problema {n} — {item['topic']}", f"Tipo de problema: {tipo_es}"]
     if n == 50:
-        lines += ["Datos: " + json.dumps(item["data"], ensure_ascii=False),
+        lines += ["Datos conocidos:\n" + _datos_legibles(item["data"]),
                   "Variables: " + "; ".join(f"{k}: {v}" for k,v in item["variables"].items()),
-                  "Modelo: " + item["equation"],
-                  "Método: Gauss-Jordan sobre A·x=b.",
+                  "Modelo matemático: " + item["equation"],
                   "Desarrollo: " + item["subanswers"]["a"]["interpretation"],
-                  "Respuesta de referencia: " + json.dumps(item["subanswers"]["c"], ensure_ascii=False),
+                  "Respuesta de referencia: " + _datos_legibles(item["subanswers"]["c"]),
                   "Interpretación: " + item["subanswers"]["c"]["interpretation"]]
     elif n in (51,52,53,54,55):
         lines += ["Reacción: " + item["reaction"],
                   "Variables: coeficientes estequiométricos de " + ", ".join(item["species"]),
-                  "Modelo: conservación de " + ", ".join(item["verification"].keys()),
-                  "Método: matriz de conservación y espacio nulo; normalización a enteros positivos mínimos.",
+                  "Modelo matemático: conservación de " + ", ".join(item["verification"].keys()),
                   "Desarrollo: igualar los átomos de cada elemento en ambos lados."
                   + (" También se conserva la carga eléctrica." if n == 53 else ""),
                   "Respuesta de referencia: " + item["balanced_equation"],
                   "Interpretación: " + item["interpretation"],
                   "Verificación: " + "; ".join(f"{k}: {v}" for k,v in item["verification"].items())]
     elif n == 56:
-        lines += ["Datos: " + json.dumps(item["data"], ensure_ascii=False),
+        lines += ["Datos conocidos:\n" + _datos_legibles(item["data"]),
                   "Variables: " + "; ".join(f"{k}: {v}" for k,v in item["data"]["internal_directions"].items()),
-                  "Modelo: " + "; ".join(item["node_equations"]),
-                  "Método: Gauss-Jordan para obtener la familia paramétrica; restricciones de no negatividad.",
-                  "Desarrollo: " + json.dumps(item["general_solution"], ensure_ascii=False),
-                  "Respuesta de referencia: " + json.dumps(item["requested_minimum_flows"], ensure_ascii=False),
+                  "Modelo matemático: " + "; ".join(item["node_equations"]),
+                  "Desarrollo: " + _datos_legibles(item["general_solution"]),
+                  "Respuesta de referencia: " + _datos_legibles(item["requested_minimum_flows"]),
                   "Interpretación: " + item["interpretation"]]
     elif n == 57:
-        lines += ["Datos: " + json.dumps(item["data"], ensure_ascii=False),
+        lines += ["Datos conocidos:\n" + _datos_legibles(item["data"]),
                   "Variables: " + "; ".join(f"{k}: {v}" for k,v in item["variables"].items()),
-                  "Modelo: " + "; ".join(item["equations"]),
-                  "Método: Gauss-Jordan y clasificación de consistencia.",
+                  "Modelo matemático: " + "; ".join(item["equations"]),
                   "Desarrollo: " + item["reason"],
                   "Respuesta de referencia: " + item["answer"],
                   "Interpretación: el sistema completo no tiene solución exacta."]
     elif n == 58:
         lines += ["Sectores: " + ", ".join(item["sectors"]),
-                  "Datos: " + json.dumps(item["data"], ensure_ascii=False),
-                  "Modelo: " + "; ".join(item["equations"]),
-                  "Método: equilibrio p=Aᵀp con p₃=100 y Gauss-Jordan.",
+                  "Datos conocidos:\n" + _datos_legibles(item["data"]),
+                  "Modelo matemático: " + "; ".join(item["equations"]),
                   "Convención: " + item["equilibrium_convention"],
-                  "Respuesta de referencia: " + json.dumps(item["solution"], ensure_ascii=False),
+                  "Respuesta de referencia: " + _datos_legibles(item["solution"]),
                   "Interpretación: " + item["interpretation"]]
     else:
-        lines += ["Datos: " + json.dumps(item["data"], ensure_ascii=False),
+        lines += ["Datos conocidos:\n" + _datos_legibles(item["data"]),
                   "Variables: " + "; ".join(f"{k}: {v}" for k,v in item["variables"].items()),
-                  "Modelo: " + "; ".join(item["equations"]),
-                  "Método: Gauss-Jordan sobre el sistema lineal.",
-                  "Respuesta de referencia: " + json.dumps(item["solution"], ensure_ascii=False),
+                  "Modelo matemático: " + "; ".join(item["equations"]),
+                  "Respuesta de referencia: " + _datos_legibles(item["solution"]),
                   "Interpretación: " + item["interpretation"]]
+
+    presentacion = presentar_ejercicio(obtener_ejercicio(n))
+    lines += [
+        "",
+        "MÉTODO DE RESOLUCIÓN RECOMENDADO",
+        presentacion["metodo"],
+        "Módulo: " + presentacion["modulo"],
+        "Botón: " + presentacion["boton"],
+        "Por qué se recomienda: " + presentacion["por_que"],
+        "Instrucción: " + presentacion["instruccion"],
+    ]
+    if presentacion["alternativas"]:
+        lines.append("Alternativas disponibles: " + ", ".join(presentacion["alternativas"]))
     verification = verificar_referencia(n)
-    lines.append("Verificación independiente del catálogo: " + verification["status"])
+    estado = {
+        "verified": "Correcta",
+        "inconsistent": "Sistema inconsistente, verificación coherente",
+        "failed": "No coincide",
+    }.get(verification["status"], "No disponible")
+    lines.append("Verificación independiente de la referencia: " + estado)
     return "\n\n".join(lines)
 
 
