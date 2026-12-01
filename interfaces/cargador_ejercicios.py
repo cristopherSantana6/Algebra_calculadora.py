@@ -107,7 +107,7 @@ class CargadorEjercicios(tk.Toplevel):
             f"Unidad: {registro['unit']}\n"
             f"Tema: {registro['topic']}\n"
             f"Método: {registro['solver']}\n"
-            f"Módulo: {registro['modulo_destino']}\n"
+            f"Módulo: {registro.get('modulo_destino_label', registro['modulo_destino'])}\n"
             f"Campos de datos: {cantidad}\n"
             f"Página de la guía: {registro.get('source_page', '—')}\n"
             f"Estado: {estado}"
