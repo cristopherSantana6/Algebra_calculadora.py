@@ -3496,44 +3496,9 @@ class CalculadoraAlgebraLineal:
         self._ventana_cargador_ejercicios = CargadorEjercicios(self)
 
     def preparar_ejercicio_catalogo(self, registro):
-        """Prepara variables de formularios existentes sin ejecutar cálculos."""
-        datos = registro.get("parametros") or {}
-        modulo = registro.get("modulo_destino")
-        numero = registro.get("id")
-
-        if modulo == "newton":
-            vista = self.metodos_numericos.newton_raphson
-            vista.funcion.set(str(datos["funcion"]))
-            vista.x0.set(str(datos["x0"]))
-            vista.tolerancia.set(str(datos["tolerancia"]))
-            vista.max_iteraciones.set(str(datos["max_iteraciones"]))
-            self.metodos_numericos.cambiar_modulo("newton")
-            self.mostrar_vista("metodos_numericos")
-            return
-
-        if modulo == "biseccion":
-            vista = self.metodos_numericos
-            vista.funcion.set(str(datos["funcion"]))
-            vista.limite_a.set(str(datos["a"]))
-            vista.limite_b.set(str(datos["b"]))
-            vista.tolerancia.set(str(float(datos["tolerancia"]) / 100))
-            vista.iteraciones.set(str(datos["max_iteraciones"]))
-            vista.cambiar_modulo("biseccion")
-            self.mostrar_vista("metodos_numericos")
-            return
-
-        if modulo == "iterativos":
-            raise ValueError(
-                f"El ejercicio {numero} está transcrito, pero el solucionador "
-                "actual compara cambio absoluto y la guía exige error relativo "
-                "porcentual de cada variable. No se modificaron sus campos."
-            )
-
-        raise ValueError(
-            f"El ejercicio {numero} tiene parámetros catalogados, pero aún "
-            "no existe un adaptador seguro para el formulario del módulo "
-            f"'{modulo}'. No se modificaron los campos."
-        )
+        """Delega la carga transaccional al adaptador del catálogo JSON."""
+        from integracion.adaptadores_cargador import preparar_ejercicio
+        return preparar_ejercicio(self, registro)
 
     def mostrar_vista(self, nombre):
         vistas = {
