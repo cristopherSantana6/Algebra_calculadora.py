@@ -56,6 +56,7 @@ from modelos.sistema_ecuaciones import SistemaEcuaciones
 from utilidades.colores import asegurar_contraste
 from utilidades.formato import formatear_numero, formatear_matriz_lineas
 from utilidades.fracciones import leer_fraccion
+from integracion.respuestas_problemas import comparar_resultado_solver
 
 
 class CalculadoraAlgebraLineal:
@@ -3967,6 +3968,19 @@ class CalculadoraAlgebraLineal:
                 "Se detectó una fila equivalente a 0 ... 0 | c con c ≠ 0, "
                 "por lo que el sistema es incompatible."
             )
+
+        comparacion_referencia = None
+        ejercicio_actual = getattr(self, "ejercicio_cargado", None) or {}
+        numero_ejercicio = ejercicio_actual.get("id")
+        if isinstance(numero_ejercicio, int) and 50 <= numero_ejercicio <= 60:
+            comparacion_referencia = comparar_resultado_solver(numero_ejercicio, resultado)
+            detalle_comparacion = comparacion_referencia.get("detail", "")
+            veredicto += (
+                "\nComparación con respuesta de referencia: "
+                + ("COINCIDE. " if comparacion_referencia.get("status") == "coincide" else "REVISAR. ")
+                + detalle_comparacion
+            )
+            explicacion += "\n\n" + detalle_comparacion
 
         metricas = [
             ("Tipo de sistema", "Homogéneo" if homogeneo else "Heterogéneo"),
