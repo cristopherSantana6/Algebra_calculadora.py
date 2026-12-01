@@ -1433,15 +1433,29 @@ class CalculadoraAlgebraLineal:
                 ]
                 explicacion = "Se suman las componentes correspondientes porque ambos vectores pertenecen al mismo Rⁿ."
             elif operacion == "resta":
-                resultado = restar_vectores(a, b)
-                titulo = "Resta de vectores"
-                ecuacion = "A − B"
-                componentes = [
-                    f"Componente {i+1}: {formatear_numero(a[i])} − "
-                    f"{formatear_numero(b[i])} = {formatear_numero(resultado[i])}"
-                    for i in range(len(a))
-                ]
-                explicacion = "Se restan las componentes correspondientes porque ambos vectores tienen la misma dimensión."
+                if getattr(self, "ejercicio_vector_escalar_resta", False):
+                    escalar_resta = leer_fraccion(self.escalar.get())
+                    vector_escalado = multiplicar_escalar(b, escalar_resta)
+                    resultado = restar_vectores(a, vector_escalado)
+                    titulo = "Resta de un vector y un múltiplo escalar"
+                    ecuacion = f"A − ({formatear_numero(escalar_resta)})B"
+                    componentes = [
+                        f"Componente {i+1}: {formatear_numero(a[i])} − "
+                        f"({formatear_numero(escalar_resta)})({formatear_numero(b[i])}) "
+                        f"= {formatear_numero(resultado[i])}"
+                        for i in range(len(a))
+                    ]
+                    explicacion = "Se multiplica B por el escalar indicado y después se resta el vector resultante de A."
+                else:
+                    resultado = restar_vectores(a, b)
+                    titulo = "Resta de vectores"
+                    ecuacion = "A − B"
+                    componentes = [
+                        f"Componente {i+1}: {formatear_numero(a[i])} − "
+                        f"{formatear_numero(b[i])} = {formatear_numero(resultado[i])}"
+                        for i in range(len(a))
+                    ]
+                    explicacion = "Se restan las componentes correspondientes porque ambos vectores tienen la misma dimensión."
             else:
                 escalar = leer_fraccion(self.escalar.get())
                 resultado = multiplicar_escalar(a, escalar)
