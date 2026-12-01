@@ -35,6 +35,7 @@ class VistaIterativos:
         self.vector_vars = []
         self.inicial_vars = []
         self.ultimo_resultado = None
+        self.tolerancia_porcentual = False
 
         self._construir()
 
@@ -247,7 +248,8 @@ class VistaIterativos:
                 A, b, x0,
                 tolerancia=self.tolerancia.get(),
                 max_iteraciones=self.max_iteraciones.get(),
-                metodo=self.metodo.get()
+                metodo=self.metodo.get(),
+                tolerancia_porcentual=self.tolerancia_porcentual
             )
         except (ValueError, OverflowError) as error:
             messagebox.showerror(
@@ -373,7 +375,7 @@ class VistaIterativos:
         contenedor = ttk.Frame(self.panel_resultado, style="Card.TFrame")
         contenedor.pack(fill="both", expand=True)
 
-        columnas_tabla = ("k", "aproximacion", "error", "residuo")
+        columnas_tabla = ("k", "aproximacion", "error", "errores_variables", "residuo")
         tabla = ttk.Treeview(
             contenedor, columns=columnas_tabla,
             show="headings", height=10
@@ -382,9 +384,10 @@ class VistaIterativos:
             "k": "Iteración",
             "aproximacion": "Vector x⁽ᵏ⁾",
             "error": "Error máximo",
+            "errores_variables": "Errores por variable (%)" if datos.get("tolerancia_porcentual") else "Errores por variable",
             "residuo": "Residuo ∞",
         }
-        anchos = {"k": 70, "aproximacion": 245, "error": 115, "residuo": 115}
+        anchos = {"k": 70, "aproximacion": 210, "error": 105, "errores_variables": 180, "residuo": 105}
         for col in columnas_tabla:
             tabla.heading(col, text=encabezados[col])
             tabla.column(
@@ -402,6 +405,7 @@ class VistaIterativos:
                     paso["iteracion"],
                     aproximacion,
                     self._formato(paso["error"]),
+                    "[" + ", ".join(self._formato(v) for v in paso.get("errores_por_variable", [])) + "]",
                     self._formato(paso["residuo"]),
                 )
             )
@@ -427,6 +431,7 @@ class VistaIterativos:
     def restablecer(self):
         self.dimension.set(3)
         self.metodo.set("Jacobi")
+        self.tolerancia_porcentual = False
         self.tolerancia.set("0.000001")
         self.max_iteraciones.set("100")
         self.matriz_vars = []
