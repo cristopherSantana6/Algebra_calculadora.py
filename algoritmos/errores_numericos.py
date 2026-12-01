@@ -19,6 +19,7 @@ from decimal import (
 )
 
 import numpy as np
+import sympy as sp
 
 
 def validar_real(valor, nombre="Valor"):
@@ -460,3 +461,89 @@ def obtener_tipos_errores():
             )
         }
     ]
+
+
+# ------------------------------------------------------
+# 7. APROXIMACIÓN DIFERENCIAL
+# ------------------------------------------------------
+def calcular_error_diferencial(expresion, x, dx):
+    """Calcula df=f'(x)dx y lo compara con Δf=f(x+dx)-f(x)."""
+    try:
+        valor_x = validar_real(x, "Valor de x")
+        incremento = validar_real(dx, "Incremento Δx")
+        simbolo = sp.Symbol("x", real=True)
+        permitidas = {
+            "x": simbolo, "sin": sp.sin, "cos": sp.cos,
+            "tan": sp.tan, "exp": sp.exp, "log": sp.log,
+            "sqrt": sp.sqrt, "pi": sp.pi, "E": sp.E,
+        }
+        funcion = sp.sympify(str(expresion).replace("^", "**"), locals=permitidas)
+        if funcion.free_symbols - {simbolo}:
+            raise ValueError("La función solo puede depender de x.")
+        derivada = sp.diff(funcion, simbolo)
+        f = sp.lambdify(simbolo, funcion, modules=["math"])
+        df = sp.lambdify(simbolo, derivada, modules=["math"])
+        fx = float(f(valor_x))
+        derivada_x = float(df(valor_x))
+        fx_mas_dx = float(f(valor_x + incremento))
+        cambio_aproximado = derivada_x * incremento
+        cambio_exacto = fx_mas_dx - fx
+        diferencia = abs(cambio_exacto - cambio_aproximado)
+    except (TypeError, ValueError, OverflowError, ZeroDivisionError) as error:
+        raise ValueError(f"No se pudo evaluar el ejercicio diferencial: {error}") from error
+    valores = (fx, derivada_x, fx_mas_dx, cambio_aproximado, cambio_exacto, diferencia)
+    if not all(math.isfinite(v) for v in valores):
+        raise ValueError("El cálculo diferencial produjo un valor no finito.")
+    return {
+        "funcion": str(funcion),
+        "derivada": str(derivada),
+        "x": valor_x,
+        "dx": incremento,
+        "fx": fx,
+        "fx_mas_dx": fx_mas_dx,
+        "cambio_aproximado": cambio_aproximado,
+        "cambio_exacto": cambio_exacto,
+        "diferencia_absoluta": diferencia,
+    }
+
+
+# ------------------------------------------------------
+# 8. SERIE DE MACLAURIN PARA e^x
+# ------------------------------------------------------
+def aproximar_exp_maclaurin(x, valor_verdadero, tolerancia_porcentual, max_terminos=1000):
+    """Suma e^x término a término y registra errores verdadero y aproximado."""
+    x = validar_real(x, "Valor de x")
+    verdadero = validar_real(valor_verdadero, "Valor verdadero")
+    tolerancia = validar_real(tolerancia_porcentual, "Tolerancia porcentual")
+    if verdadero == 0 or tolerancia <= 0 or not 1 <= int(max_terminos) <= 10000:
+        raise ValueError("Revise valor verdadero, tolerancia y máximo de términos.")
+    suma = 0.0
+    anterior = None
+    tabla = []
+    for n in range(int(max_terminos)):
+        termino = x ** n / math.factorial(n)
+        suma += termino
+        error_verdadero = abs((verdadero - suma) / verdadero) * 100
+        error_aproximado = (
+            None if anterior is None or suma == 0
+            else abs((suma - anterior) / suma) * 100
+        )
+        tabla.append({
+            "n": n,
+            "termino": termino,
+            "aproximacion": suma,
+            "error_verdadero_porcentual": error_verdadero,
+            "error_aproximado_porcentual": error_aproximado,
+        })
+        if error_aproximado is not None and error_aproximado < tolerancia:
+            break
+        anterior = suma
+    return {
+        "x": x,
+        "valor_verdadero": verdadero,
+        "aproximacion": suma,
+        "tolerancia_porcentual": tolerancia,
+        "iteraciones": len(tabla),
+        "tabla": tabla,
+        "estado": "Tolerancia de error aproximado alcanzada." if tabla[-1]["error_aproximado_porcentual"] is not None and tabla[-1]["error_aproximado_porcentual"] < tolerancia else "No se alcanzó la tolerancia dentro del máximo de términos.",
+    }
