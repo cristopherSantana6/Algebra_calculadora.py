@@ -198,7 +198,7 @@ def texto_respuesta(item):
     lines += [
         "",
         "MÉTODO DE RESOLUCIÓN RECOMENDADO",
-        presentacion["metodo"],
+        "Método: " + presentacion["metodo"],
         "Módulo: " + presentacion["modulo"],
         "Botón: " + presentacion["boton"],
         "Por qué se recomienda: " + presentacion["por_que"],
